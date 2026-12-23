@@ -97,6 +97,7 @@
     .filters input { height: 36px; border: 1px solid #cbd5e1; border-radius: 9px; padding: 0 11px; min-width: 230px; }
     .chip { border: 1px solid #cbd5e1; background: #fff; color: var(--ink); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .chip.scope-chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
 
     .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -160,10 +161,11 @@
         <button type="button" class="btn btn-soft" onclick="setMonth('2025-08')">Aug 2025</button>
         <button type="button" class="btn btn-soft" onclick="setMonth('')">All Months</button>
         <span id="monthSummary" class="pill muted"></span>
+        <span id="allTimeSplit" class="pill muted"></span>
       </div>
 
       <div class="kpis">
-        <div class="kpi"><span>Filtered Jobs</span><strong id="sJobs">0</strong></div>
+        <div class="kpi"><span>Month Jobs</span><strong id="sJobs">0</strong></div>
         <div class="kpi red"><span>Repeat DMS</span><strong id="sDms">0</strong></div>
         <div class="kpi amber"><span>EH Approval (&gt;20k)</span><strong id="sApp">0</strong></div>
         <div class="kpi blue"><span>Transport Payout</span><strong id="sTransport">0</strong></div>
@@ -280,7 +282,16 @@
       </div>
 
       <div class="box">
-        <div class="box-head"><h2>Jobs &amp; Bills Register</h2></div>
+        <div class="box-head">
+          <h2>Jobs &amp; Bills Register</h2>
+          <span id="registerScopeLabel" class="pill muted"></span>
+        </div>
+        <div class="filters">
+          <button type="button" class="chip scope-chip active" data-scope="all" onclick="setScope('all')">All Jobs (Since Start)</button>
+          <button type="button" class="chip scope-chip" data-scope="month" onclick="setScope('month')">Selected Month</button>
+          <button type="button" class="chip scope-chip" data-scope="cooler-all" onclick="setScope('cooler-all')">All Coolers (Since Start)</button>
+          <button type="button" class="chip scope-chip" data-scope="freezer-all" onclick="setScope('freezer-all')">All Freezers (Since Start)</button>
+        </div>
         <div class="filters">
           <input id="searchDms" placeholder="Search DMS No / Job No / Outlet..." oninput="render()" />
           <button type="button" class="chip cat-chip active" data-cat="all" onclick="setCat('all')">All</button>
@@ -473,10 +484,9 @@
         .join("");
     })();
 
-    let workshop = "negombo", catFilter = "all", statusFilter = "all";
+    let workshop = "negombo", catFilter = "all", statusFilter = "all", scopeFilter = "all";
     const todayStr = new Date().toISOString().slice(0, 10);
 
-    // Saved Month & Dates persist across reloads until you change them
     const savedMonth = localStorage.getItem("rukshan_selected_month");
     monthFilter.value = savedMonth !== null ? savedMonth : "2025-08";
     const savedAttDate = localStorage.getItem("rukshan_att_date");
@@ -650,7 +660,6 @@
       if (!jNo || !rec) return notify("Please enter at least Job No* and Received Date*.", "err");
       if (jobs.some(j => j.jobNo.toLowerCase() === jNo.toLowerCase())) return notify(`Duplicate Job No blocked: "${jNo}".`, "err");
 
-      // Missing details are allowed and stored as "-" so old jobs can be saved easily
       const dNo = dmsNo.value.trim() || "-";
       const cBy = complainBy.value.trim() || "-";
       const bName = brandName.value.trim() || "Elephant House";
@@ -731,7 +740,19 @@
       ownerSection.classList.toggle("hidden", !owner); techSection.classList.toggle("hidden", owner);
       tabOwner.classList.toggle("active-tab", owner); tabTech.classList.toggle("active-tab", !owner);
     }
-    function setCat(c) { catFilter = c; document.querySelectorAll(".cat-chip").forEach(b => b.classList.toggle("active", b.dataset.cat === c)); render(); }
+    function setScope(sc) {
+      scopeFilter = sc;
+      document.querySelectorAll(".scope-chip").forEach(b => b.classList.toggle("active", b.dataset.scope === sc));
+      if (sc === "cooler-all") setCat("cooler", false);
+      else if (sc === "freezer-all") setCat("freezer", false);
+      else if (sc === "all" && catFilter !== "all") setCat("all", false);
+      render();
+    }
+    function setCat(c, shouldRender = true) {
+      catFilter = c;
+      document.querySelectorAll(".cat-chip").forEach(b => b.classList.toggle("active", b.dataset.cat === c));
+      if (shouldRender) render();
+    }
     function setStatusFilter(s) { statusFilter = s; document.querySelectorAll(".st-chip").forEach(b => b.classList.toggle("active", b.dataset.st === s)); render(); }
     function exportCsv() {
       const rows = [["JobNo","DMSNo","InvoiceNo","ComplainBy","Outlet","Category","Type","RepairedBy","Received","Completed","Transport","Labor","Service","Parts","Total","Status"]];
@@ -755,6 +776,10 @@
       const mBad = monthJobs.filter(j => ["Cancelled","Unrepairable"].includes(j.status)).length;
       monthSummary.textContent = `${month || "All"}: ${monthJobs.length} Jobs | Done ${mComp} | Active ${mAct} | Cancel/Unrepair ${mBad} | Rs. ${mTotal.toLocaleString()}`;
 
+      const allCoolers = allJobs.filter(j => j.category === "cooler").length;
+      const allFreezers = allJobs.filter(j => j.category === "freezer").length;
+      allTimeSplit.textContent = `Since Start: ${allJobs.length} Total (Coolers ${allCoolers} • Freezers ${allFreezers})`;
+
       const att = loadAtt(), curDay = att[attDate.value || todayStr] || {};
       attAccountant.checked = !!curDay.accountant;
       const accDays = Object.entries(att).filter(([d, v]) => (!month || d.startsWith(month)) && v.accountant).length;
@@ -766,24 +791,43 @@
       fuelMonthStats.textContent = `${fuelQtySum.toLocaleString()} L • Rs. ${fuelAmtSum.toLocaleString()}`;
       fuelList.innerHTML = fuelMonth.slice(0, 6).map(f => `<div>• ${f.date} — ${f.note}: ${f.qty}L (Rs. ${Number(f.amt).toLocaleString()})</div>`).join("") || "No fuel entries this month.";
 
-      const filtered = monthJobs.filter(j =>
+      // KPIs stay focused on the selected month (or all if All Months)
+      const kpiJobs = monthJobs.filter(j =>
         (catFilter === "all" || j.category === catFilter) && (statusFilter === "all" || j.status === statusFilter) &&
         (!q || (j.dmsNo || "").toLowerCase().includes(q) || j.jobNo.toLowerCase().includes(q) || (j.outletName || "").toLowerCase().includes(q))
       );
 
-      const dinukaLaborSum = filtered.filter(j => j.type !== "small" && j.repairedBy === "dinuka").reduce((s, j) => s + j.bill.labor, 0);
-      const ownerLaborSum = filtered.reduce((s, j) => s + j.bill.labor, 0) - dinukaLaborSum;
+      const dinukaLaborSum = kpiJobs.filter(j => j.type !== "small" && j.repairedBy === "dinuka").reduce((s, j) => s + j.bill.labor, 0);
+      const ownerLaborSum = kpiJobs.reduce((s, j) => s + j.bill.labor, 0) - dinukaLaborSum;
 
-      sJobs.textContent = filtered.length;
-      sDms.textContent = filtered.filter(j => j.dmsNo !== "-" && counts[(j.dmsNo || "").toLowerCase()] > 1).length;
-      sApp.textContent = filtered.filter(j => j.bill.needsApproval && j.approvalStatus !== "Approved").length;
-      sTransport.textContent = filtered.reduce((s, j) => s + j.bill.transport, 0).toLocaleString();
+      sJobs.textContent = kpiJobs.length;
+      sDms.textContent = kpiJobs.filter(j => j.dmsNo !== "-" && counts[(j.dmsNo || "").toLowerCase()] > 1).length;
+      sApp.textContent = kpiJobs.filter(j => j.bill.needsApproval && j.approvalStatus !== "Approved").length;
+      sTransport.textContent = kpiJobs.reduce((s, j) => s + j.bill.transport, 0).toLocaleString();
       sDinukaLabor.textContent = dinukaLaborSum.toLocaleString();
       sOwnerLabor.textContent = ownerLaborSum.toLocaleString();
       sFuelCost.textContent = fuelAmtSum.toLocaleString();
-      sTotal.textContent = filtered.reduce((s, j) => s + j.bill.total, 0).toLocaleString();
+      sTotal.textContent = kpiJobs.reduce((s, j) => s + j.bill.total, 0).toLocaleString();
 
-      tbody.innerHTML = filtered.length ? filtered.map(j => {
+      // Table supports All Jobs (since start), Selected Month, or All Coolers / All Freezers
+      let baseJobs = allJobs;
+      if (scopeFilter === "month") baseJobs = monthJobs;
+      else if (scopeFilter === "cooler-all") baseJobs = allJobs.filter(j => j.category === "cooler");
+      else if (scopeFilter === "freezer-all") baseJobs = allJobs.filter(j => j.category === "freezer");
+
+      const tableJobs = baseJobs.filter(j =>
+        (catFilter === "all" || j.category === catFilter) && (statusFilter === "all" || j.status === statusFilter) &&
+        (!q || (j.dmsNo || "").toLowerCase().includes(q) || j.jobNo.toLowerCase().includes(q) || (j.outletName || "").toLowerCase().includes(q))
+      );
+
+      const scopeText =
+        scopeFilter === "month" ? `Showing: ${month || "All Months"}` :
+        scopeFilter === "cooler-all" ? `Showing: All Coolers Since Start (${tableJobs.length})` :
+        scopeFilter === "freezer-all" ? `Showing: All Freezers Since Start (${tableJobs.length})` :
+        `Showing: All Jobs Since Start (${tableJobs.length})`;
+      registerScopeLabel.textContent = scopeText;
+
+      tbody.innerHTML = tableJobs.length ? tableJobs.map(j => {
         const dup = j.dmsNo !== "-" && counts[(j.dmsNo || "").toLowerCase()] > 1;
         const app = !j.bill.needsApproval ? `<span class="pill muted">No</span>` : j.approvalStatus === "Approved" ? `<span class="pill ok">Approved</span>` : `<span class="pill warn">Pending</span>`;
         const risk = j.overdueRisk ? `<span class="pill err">100% (${j.daysDiff}d)</span>` : j.daysDiff !== null ? `<span class="pill ok">${j.daysDiff}d</span>` : `<span class="pill muted">-</span>`;
@@ -798,7 +842,7 @@
           <td>${app}</td><td><strong>Rs. ${j.bill.total.toLocaleString()}</strong></td><td>${j.status}</td>
           <td><button type="button" class="btn btn-soft" onclick="openEditModal('${j.jobNo}')">Edit</button></td>
         </tr>`;
-      }).join("") : `<tr><td colspan="17" style="text-align:center;color:#64748b;padding:22px;">No jobs in ${workshop.toUpperCase()} for ${month || "all months"}.</td></tr>`;
+      }).join("") : `<tr><td colspan="17" style="text-align:center;color:#64748b;padding:22px;">No jobs in ${workshop.toUpperCase()} for this view.</td></tr>`;
 
       techGrid.innerHTML = allJobs.length ? allJobs.map(j => {
         const whoText = (j.type !== "small" && j.repairedBy === "dinuka") ? "Dinuka" : "Rukshan (Owner)";
