@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rukshan Engineer — Service App</title>
+  <style>
+    :root {
+      --bg: #0b1220; --panel: #111a2e; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+      --line: #e2e8f0; --red: #dc2626; --blue: #0284c7; --amber: #d97706; --green: #16a34a;
+      --red-bg: #fee2e2; --amber-bg: #fef3c7; --green-bg: #dcfce7;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, Arial, sans-serif; background: #f1f5f9; color: var(--ink); }
+
+    .season-bar { height: 4px; width: 100%; }
+    .season-bar.xmas {
+      background: repeating-linear-gradient(90deg, #ef4444 0 14px, #ffffff 14px 22px, #16a34a 22px 36px, #ffffff 36px 44px);
+    }
+    .season-bar.ny {
+      background: linear-gradient(90deg, #f59e0b, #fef08a, #0284c7, #f59e0b);
+    }
+
+    .app-header {
+      background: linear-gradient(120deg, var(--bg), var(--panel)); color: #fff;
+      padding: 14px 22px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 20;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.25);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .logo-svg { width: 210px; height: 52px; flex: 0 0 auto; border-radius: 14px; }
+    .brand-meta p { margin: 0; font-size: 12px; color: #cbd5e1; }
+    .season-pill {
+      display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; border: 1px solid rgba(255,255,255,0.28);
+    }
+    .season-pill.xmas { background: rgba(220, 38, 38, 0.25); color: #fef2f2; }
+    .season-pill.ny { background: rgba(245, 158, 11, 0.25); color: #fef3c7; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .seg {
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+      color: #fff; padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .seg.active-ws { background: var(--blue); border-color: var(--blue); }
+    .seg.active-tab { background: var(--red); border-color: var(--red); }
+
+    .main { max-width: 1380px; margin: 18px auto; padding: 0 16px 56px; }
+    .month-bar {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+    }
+    .month-bar label { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .month-bar input[type="month"] { height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 10px; font-weight: 600; }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; border-left: 5px solid var(--ink); }
+    .kpi.red { border-left-color: var(--red); } .kpi.amber { border-left-color: var(--amber); }
+    .kpi.blue { border-left-color: var(--blue); } .kpi.green { border-left-color: var(--green); }
+    .kpi span { font-size: 11px; color: var(--muted); font-weight: 700; display: block; }
+    .kpi strong { font-size: 20px; margin-top: 4px; display: block; }
+
+    .two-col { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 980px) { .two-col { grid-template-columns: 1fr; } }
+
+    .box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: 0 6px 20px rgba(15,23,42,0.04); margin-bottom: 14px; }
+    .box-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .box-head h2 { margin: 0; font-size: 16.5px; }
+
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(185px, 1fr)); gap: 12px; }
+    @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 700; color: #334155; }
+    .field input, .field select { height: 39px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 10px; font-size: 13px; background: #fff; }
+
+    .parts { margin-top: 12px; background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .part-row { display: grid; grid-template-columns: 2.2fr 0.8fr 1fr 1fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+    @media (max-width: 720px) { .part-row { grid-template-columns: 1fr 1fr; } }
+
+    .alert { margin-top: 10px; padding: 10px 13px; border-radius: 10px; font-size: 13px; font-weight: 700; }
+    .alert.err { background: var(--red-bg); color: #991b1b; border: 1px solid #fca5a5; }
+    .alert.warn { background: var(--amber-bg); color: #92400e; border: 1px solid #fcd34d; }
+    .alert.ok { background: var(--green-bg); color: #166534; border: 1px solid #86efac; }
+
+    .summary-strip {
+      margin-top: 12px; padding: 12px 15px; border-radius: 12px; background: #f8fafc;
+      border: 1px dashed #94a3b8; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px;
+    }
+    .grand { margin-left: auto; font-size: 16px; font-weight: 900; color: var(--red); }
+
+    .btn { border: 0; border-radius: 10px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .btn-dark { background: var(--ink); color: #fff; } .btn-blue { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; } .btn-soft { background: #e2e8f0; color: var(--ink); }
+    .btn-red { background: var(--red-bg); color: #991b1b; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .filters input { height: 36px; border: 1px solid #cbd5e1; border-radius: 9px; padding: 0 11px; min-width: 230px; }
+    .chip { border: 1px solid #cbd5e1; background: #fff; color: var(--ink); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { background: #f8fafc; padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+    .dms-dup { background: var(--red-bg) !important; color: #991b1b !important; font-weight: 900; border-radius: 6px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .pill.ok { background: var(--green-bg); color: #166534; } .pill.warn { background: var(--amber-bg); color: #92400e; }
+    .pill.err { background: var(--red-bg); color: #991b1b; } .pill.muted { background: #e2e8f0; color: #334155; }
+
+    .att-list { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .att-item { display: flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid var(--line); padding: 7px 11px; border-radius: 10px; font-size: 13px; font-weight: 700; }
+    .tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+    .tech-card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #f8fafc; }
+
+    .modal { position: fixed; inset: 0; background: rgba(2,6,23,0.62); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal.open { display: flex; }
+    .modal-panel { width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--line); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="seasonBar" class="season-bar hidden"></div>
+
+  <header class="app-header">
+    <div class="brand">
+      <svg class="logo-svg" viewBox="0 0 220 56" fill="none" aria-label="Rukshan Engineer">
+        <rect width="220" height="56" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.35"/>
+        <rect x="8" y="8" width="40" height="40" rx="11" fill="#dc2626"/>
+        <text x="28" y="34" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="900">RE</text>
+        <text x="58" y="27" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="0.4">RUKSHAN</text>
+        <text x="58" y="43" fill="#bae6fd" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.2">ENGINEER</text>
+      </svg>
+      <div class="brand-meta">
+        <span id="seasonBadge" class="season-pill hidden"></span>
+        <p style="margin-top:4px;">Workshop: <strong id="wsLabel">Negombo</strong> • <span id="netBadge">Offline Ready</span></p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="wsNegombo" class="seg active-ws" onclick="switchWorkshop('negombo')">Negombo</button>
+      <button type="button" id="wsKegalle" class="seg" onclick="switchWorkshop('kegalle')">Kegalle</button>
+      <button type="button" id="tabOwner" class="seg active-tab" onclick="switchTab('owner')">Owner</button>
+      <button type="button" id="tabTech" class="seg" onclick="switchTab('tech')">Technician</button>
+      <button type="button" id="seasonToggleBtn" class="seg" onclick="cycleSeasonMode()">Decor: Auto</button>
+      <button type="button" class="seg" onclick="exportCsv()">Export CSV</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section id="ownerSection">
+      <div class="month-bar">
+        <label>Month: <input type="month" id="monthFilter" onchange="render()" /></label>
+        <span id="monthSummary" class="pill muted"></span>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><span>Filtered Jobs</span><strong id="sJobs">0</strong></div>
+        <div class="kpi red"><span>Repeat DMS</span><strong id="sDms">0</strong></div>
+        <div class="kpi amber"><span>EH Approval (&gt;20k)</span><strong id="sApp">0</strong></div>
+        <div class="kpi blue"><span>Transport Payout</span><strong id="sTransport">0</strong></div>
+        <div class="kpi amber"><span>Helper Labor (Rs.2500/job)</span><strong id="sHelperLabor">0</strong></div>
+        <div class="kpi"><span>Owner Labor</span><strong id="sOwnerLabor">0</strong></div>
+        <div class="kpi red"><span>Fuel Expense (LKR)</span><strong id="sFuelCost">0</strong></div>
+        <div class="kpi green"><span>Total Billing (LKR)</span><strong id="sTotal">0</strong></div>
+      </div>
+
+      <div class="two-col">
+        <div class="box" style="margin-bottom:0;">
+          <div class="box-head">
+            <h2>Attendance (Mark Present)</h2>
+            <input type="date" id="attDate" onchange="render()" style="height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:0 8px;" />
+          </div>
+          <div class="att-list">
+            <label class="att-item"><input type="checkbox" id="attOwner" onchange="toggleAttendance()" /> Owner Present</label>
+            <label class="att-item"><input type="checkbox" id="attHelper" onchange="toggleAttendance()" /> Helper (Golaya) Present</label>
+            <span id="attMonthCount" class="pill muted"></span>
+            <button type="button" class="btn btn-soft" onclick="openAttendanceLog()">View Log</button>
+          </div>
+        </div>
+
+        <div class="box" style="margin-bottom:0;">
+          <div class="box-head">
+            <h2>Fuel / Gas Log (Month)</h2>
+            <span id="fuelMonthStats" class="pill muted">0 L • Rs. 0</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="fuelNote" placeholder="Bike / Lorry / Gas" style="flex:1;min-width:120px;height:36px;border:1px solid #cbd5e1;border-radius:8px;padding:0 9px;" />
+            <input id="fuelQty" type="number" min="0" step="0.1" placeholder="Qty (L)" style="width:90px;height:36px;border:1px solid #cbd5e1;border-radius:8px;padding:0 9px;" />
+            <input id="fuelAmt" type="number" min="0" placeholder="Rs." style="width:105px;height:36px;border:1px solid #cbd5e1;border-radius:8px;padding:0 9px;" />
+            <button type="button" class="btn btn-green" onclick="addFuel()">+ Add</button>
+          </div>
+          <div id="fuelList" style="margin-top:8px;font-size:12px;color:#334155;max-height:92px;overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <div class="box" style="margin-top:14px;">
+        <div class="box-head">
+          <h2>New Job &amp; Bill (<span id="formWsName">Negombo</span>)</h2>
+          <button type="button" class="btn btn-red" onclick="clearWorkshopData()">Clear Workshop</button>
+        </div>
+
+        <div id="msg" class="alert hidden"></div>
+
+        <form id="jobForm" class="grid" onsubmit="event.preventDefault(); saveJob();">
+          <div class="field"><label>Job No* (Unique)</label><input id="jobNo" placeholder="JOB-1001" /></div>
+          <div class="field"><label>DMS No* (Repeat = Red)</label><input id="dmsNo" placeholder="DMS-501" oninput="previewAll()" /></div>
+          <div class="field"><label>Invoice No</label><input id="invoiceNo" placeholder="INV-001" /></div>
+          <div class="field"><label>Complain Given By*</label><input id="complainBy" placeholder="Shop Manager" /></div>
+
+          <div class="field"><label>Brand Name*</label><input id="brandName" value="Elephant House" /></div>
+          <div class="field"><label>Category*</label>
+            <select id="category" onchange="syncRepairOptions()">
+              <option value="cooler">Cooler</option>
+              <option value="freezer">Freezer</option>
+            </select>
+          </div>
+          <div class="field"><label>Model*</label><input id="modelName" placeholder="300L / Double Door" /></div>
+          <div class="field"><label>Repaired By*</label>
+            <select id="doneBy" onchange="previewAll()">
+              <option value="owner">Owner</option>
+              <option value="helper">Helper (Golaya — Rs. 2,500 Labor)</option>
+            </select>
+          </div>
+
+          <div class="field"><label>Technician Name</label><input id="tech" placeholder="Kasun" /></div>
+          <div class="field"><label>Outlet Name*</label><input id="outletName" placeholder="Saman Stores" /></div>
+          <div class="field"><label>Outlet Address*</label><input id="outletAddress" placeholder="Negombo Rd" /></div>
+          <div class="field"><label>Received Date*</label><input id="receivedDate" type="date" onchange="previewAll()" /></div>
+
+          <div class="field"><label>Completed Date</label><input id="completedDate" type="date" onchange="previewAll()" /></div>
+          <div class="field"><label>Repair Type*</label>
+            <select id="repairType" onchange="previewAll()">
+              <option value="small">Small Repair (Bike - On-site)</option>
+              <option value="cooler">Large Cooler (Lorry ×2)</option>
+              <option value="freezer">Large Freezer (Lorry ×2)</option>
+            </select>
+          </div>
+          <div class="field"><label>One-way Distance (km)*</label><input id="km" type="number" min="0" step="0.1" value="20" oninput="previewAll()" /></div>
+          <div class="field"><label>Status</label>
+            <select id="status">
+              <option>Pending</option><option>Assigned</option><option>Repairing</option>
+              <option>Completed</option><option>Cancelled</option><option>Unrepairable</option>
+            </select>
+          </div>
+
+          <div class="field hidden" id="approvalField"><label>EH Approval (&gt;20k Parts)</label>
+            <select id="approvalStatus">
+              <option value="Pending Approval">Pending Approval</option>
+              <option value="Approved">Approved</option>
+            </select>
+          </div>
+        </form>
+
+        <div class="parts">
+          <div class="box-head" style="margin-bottom:8px;">
+            <strong style="font-size:13px;">Spare Parts Used</strong>
+            <button type="button" class="btn btn-blue" onclick="addPartRow()">+ Add Part</button>
+          </div>
+          <div id="partsRows"></div>
+        </div>
+
+        <div id="dmsWarn" class="alert err hidden"></div>
+        <div id="appWarn" class="alert warn hidden">Parts cost only is over Rs. 20,000 — Elephant House approval required.</div>
+        <div id="overdueWarn" class="alert err hidden">3 months (90+ days) passed between Received &amp; Completed Date — 100% deduction risk!</div>
+        <div id="calcStrip" class="summary-strip"></div>
+
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-dark" onclick="saveJob()">Save Job &amp; Bill</button>
+          <button type="button" class="btn btn-soft" onclick="resetForm()">Reset</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-head"><h2>Jobs &amp; Bills Register</h2></div>
+        <div class="filters">
+          <input id="searchDms" placeholder="Search DMS No / Job No / Outlet..." oninput="render()" />
+          <button type="button" class="chip cat-chip active" data-cat="all" onclick="setCat('all')">All</button>
+          <button type="button" class="chip cat-chip" data-cat="cooler" onclick="setCat('cooler')">Coolers</button>
+          <button type="button" class="chip cat-chip" data-cat="freezer" onclick="setCat('freezer')">Freezers</button>
+        </div>
+        <div class="filters">
+          <button type="button" class="chip st-chip active" data-st="all" onclick="setStatusFilter('all')">All Status</button>
+          <button type="button" class="chip st-chip" data-st="Pending" onclick="setStatusFilter('Pending')">Pending</button>
+          <button type="button" class="chip st-chip" data-st="Assigned" onclick="setStatusFilter('Assigned')">Assigned</button>
+          <button type="button" class="chip st-chip" data-st="Repairing" onclick="setStatusFilter('Repairing')">Repairing</button>
+          <button type="button" class="chip st-chip" data-st="Completed" onclick="setStatusFilter('Completed')">Completed</button>
+          <button type="button" class="chip st-chip" data-st="Cancelled" onclick="setStatusFilter('Cancelled')">Cancelled</button>
+          <button type="button" class="chip st-chip" data-st="Unrepairable" onclick="setStatusFilter('Unrepairable')">Unrepairable</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Job No</th><th>DMS No</th><th>Invoice</th><th>Outlet</th><th>Category</th>
+                <th>Done By</th><th>Received</th><th>Completed</th><th>90d Risk</th><th>Transport</th>
+                <th>Labor</th><th>Srv</th><th>Parts</th><th>EH Approval</th><th>Total</th><th>Status</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="techSection" class="hidden">
+      <div class="box">
+        <div class="box-head"><h2>Technician Job Cards (<span id="techWsName">Negombo</span>)</h2></div>
+        <div id="techGrid" class="tech-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="attModal" class="modal">
+    <div class="modal-panel" style="max-width:560px;">
+      <div class="box-head">
+        <h2>Attendance Log (<span id="attModalMonth"></span>)</h2>
+        <button type="button" class="btn btn-soft" onclick="closeAttendanceLog()">Close</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Owner</th><th>Helper (Golaya)</th></tr></thead>
+          <tbody id="attLogBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="editModal" class="modal">
+    <div class="modal-panel">
+      <div class="box-head">
+        <h2>Edit Job (<span id="editJobTitle"></span>)</h2>
+        <button type="button" class="btn btn-soft" onclick="closeEditModal()">Close</button>
+      </div>
+      <input type="hidden" id="editOriginalJobNo" />
+      <div class="grid">
+        <div class="field"><label>Job No* (Unique)</label><input id="editJobNo" /></div>
+        <div class="field"><label>DMS No*</label><input id="editDmsNo" /></div>
+        <div class="field"><label>Invoice No</label><input id="editInvoiceNo" /></div>
+        <div class="field"><label>Repaired By</label>
+          <select id="editDoneBy"><option value="owner">Owner</option><option value="helper">Helper</option></select>
+        </div>
+        <div class="field"><label>Technician</label><input id="editTech" /></div>
+        <div class="field"><label>Status*</label>
+          <select id="editStatus">
+            <option>Pending</option><option>Assigned</option><option>Repairing</option>
+            <option>Completed</option><option>Cancelled</option><option>Unrepairable</option>
+          </select>
+        </div>
+        <div class="field"><label>Received Date*</label><input id="editReceivedDate" type="date" /></div>
+        <div class="field"><label>Completed Date</label><input id="editCompletedDate" type="date" /></div>
+        <div class="field"><label>EH Approval (&gt;20k Parts)</label>
+          <select id="editApprovalStatus">
+            <option value="Not Required">Not Required</option><option value="Pending Approval">Pending Approval</option><option value="Approved">Approved</option>
+          </select>
+        </div>
+        <div class="field"><label>One-way Distance (km)</label><input id="editKm" type="number" min="0" step="0.1" /></div>
+        <div class="field"><label>Parts Subtotal (LKR)</label><input id="editPartsSubtotal" type="number" min="0" /></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button type="button" class="btn btn-dark" onclick="saveEditedJob()">Update Job</button>
+        <button type="button" class="btn btn-red" onclick="deleteJobFromModal()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let workshop = "negombo", catFilter = "all", statusFilter = "all";
+    const todayStr = new Date().toISOString().slice(0, 10);
+    receivedDate.value = attDate.value = todayStr;
+    monthFilter.value = todayStr.slice(0, 7);
+
+    // Seasonal auto decor: Dec 1-26 = Christmas, Dec 27 - Jan 15 = 2027 Happy New Year
+    let seasonMode = localStorage.getItem("rukshan_season_mode") || "auto";
+    function detectAutoSeason() {
+      const now = new Date(), m = now.getMonth() + 1, d = now.getDate();
+      if (m === 12 && d <= 26) return "xmas";
+      if ((m === 12 && d >= 27) || (m === 1 && d <= 15)) return "ny";
+      return "none";
+    }
+    function applySeasonDecor() {
+      const active = seasonMode === "auto" ? detectAutoSeason() : seasonMode;
+      seasonBar.className = "season-bar" + (active === "xmas" ? " xmas" : active === "ny" ? " ny" : " hidden");
+      if (active === "xmas") {
+        seasonBadge.textContent = "Merry Christmas";
+        seasonBadge.className = "season-pill xmas";
+      } else if (active === "ny") {
+        seasonBadge.textContent = "Happy New Year 2027";
+        seasonBadge.className = "season-pill ny";
+      } else {
+        seasonBadge.className = "season-pill hidden";
+      }
+      seasonToggleBtn.textContent = `Decor: ${seasonMode.toUpperCase()}`;
+    }
+    function cycleSeasonMode() {
+      const order = ["auto", "xmas", "ny", "off"];
+      seasonMode = order[(order.indexOf(seasonMode) + 1) % order.length];
+      localStorage.setItem("rukshan_season_mode", seasonMode);
+      applySeasonDecor();
+    }
+    applySeasonDecor();
+
+    function updateNetBadge() { netBadge.textContent = navigator.onLine ? "Online • Offline Ready" : "Offline • Local Saved"; }
+    window.addEventListener("online", updateNetBadge); window.addEventListener("offline", updateNetBadge); updateNetBadge();
+
+    function key(part) { return `rukshan_v5_${workshop}_${part}`; }
+    function loadJobs() { try { return JSON.parse(localStorage.getItem(key("jobs")) || "[]"); } catch { return []; } }
+    function saveJobs(a) { localStorage.setItem(key("jobs"), JSON.stringify(a)); }
+    function loadAtt() { try { return JSON.parse(localStorage.getItem(key("att")) || "{}"); } catch { return {}; } }
+    function saveAtt(o) { localStorage.setItem(key("att"), JSON.stringify(o)); }
+    function loadFuel() { try { return JSON.parse(localStorage.getItem(key("fuel")) || "[]"); } catch { return []; } }
+    function saveFuel(a) { localStorage.setItem(key("fuel"), JSON.stringify(a)); }
+
+    function toggleAttendance() {
+      const att = loadAtt(), d = attDate.value || todayStr;
+      att[d] = { owner: attOwner.checked, helper: attHelper.checked };
+      saveAtt(att); render();
+    }
+    function openAttendanceLog() {
+      const month = monthFilter.value, att = loadAtt();
+      attModalMonth.textContent = month || "All Months";
+      const rows = Object.entries(att).filter(([d]) => !month || d.startsWith(month)).sort((a, b) => b[0].localeCompare(a[0]));
+      attLogBody.innerHTML = rows.length ? rows.map(([d, v]) => `
+        <tr><td><strong>${d}</strong></td>
+        <td>${v.owner ? `<span class="pill ok">Present</span>` : `<span class="pill muted">Absent</span>`}</td>
+        <td>${v.helper ? `<span class="pill ok">Present</span>` : `<span class="pill muted">Absent</span>`}</td></tr>
+      `).join("") : `<tr><td colspan="3" style="text-align:center;color:#64748b;padding:16px;">No attendance marked.</td></tr>`;
+      attModal.classList.add("open");
+    }
+    function closeAttendanceLog() { attModal.classList.remove("open"); }
+
+    function addFuel() {
+      const note = fuelNote.value.trim() || "Fuel/Gas";
+      const qty = Math.max(0, Number(fuelQty.value) || 0);
+      const amt = Math.max(0, Number(fuelAmt.value) || 0);
+      if (!amt && !qty) return;
+      const list = loadFuel();
+      list.unshift({ id: Date.now(), date: attDate.value || todayStr, note, qty, amt });
+      saveFuel(list); fuelNote.value = fuelQty.value = fuelAmt.value = ""; render();
+    }
+
+    function addPartRow(name = "", qty = 1, price = 0) {
+      const div = document.createElement("div"); div.className = "part-row";
+      div.innerHTML = `
+        <input class="p-name" placeholder="Part name (e.g. Thermostat)" value="${name}" oninput="previewAll()" />
+        <input class="p-qty" type="number" min="1" value="${qty}" oninput="previewAll()" />
+        <input class="p-price" type="number" min="0" value="${price}" oninput="previewAll()" />
+        <input class="p-sub" readonly value="Rs. 0" />
+        <button type="button" class="btn btn-red" onclick="this.parentElement.remove(); previewAll();">X</button>
+      `;
+      partsRows.appendChild(div); previewAll();
+    }
+    function getPartsList() {
+      let subtotal = 0;
+      const items = [...document.querySelectorAll("#partsRows .part-row")].map(r => {
+        const name = r.querySelector(".p-name").value.trim() || "Spare Part";
+        const qty = Math.max(1, Number(r.querySelector(".p-qty").value) || 1);
+        const price = Math.max(0, Number(r.querySelector(".p-price").value) || 0);
+        const lineTotal = qty * price;
+        r.querySelector(".p-sub").value = `Rs. ${lineTotal.toLocaleString()}`;
+        subtotal += lineTotal;
+        return { name, qty, price, lineTotal };
+      });
+      return { items, subtotal };
+    }
+    function calcDaysDiff(a, b) {
+      if (!a || !b) return null;
+      const d1 = new Date(a), d2 = new Date(b);
+      return (isNaN(d1) || isNaN(d2)) ? null : Math.round((d2 - d1) / 86400000);
+    }
+    function syncRepairOptions() { repairType.value = category.value === "freezer" ? "freezer" : "cooler"; previewAll(); }
+    function computeBill(type, oneWayKm, partsSubtotal) {
+      const km = Math.max(0, Number(oneWayKm) || 0), parts = Math.max(0, Number(partsSubtotal) || 0), labor = 2500;
+      let service = 0, billedKm = km, transport = 0;
+      if (type === "small") transport = km <= 30 ? 2520 : 2520 + (km - 30) * 60;
+      else if (type === "cooler") { billedKm = km * 2; transport = billedKm <= 30 ? 3000 : 3000 + (billedKm - 30) * 120; service = 750; }
+      else { billedKm = km * 2; transport = billedKm <= 30 ? 3180 : 3180 + (billedKm - 30) * 120; service = 750; }
+      return { billedKm, transport, labor, service, parts, needsApproval: parts > 20000, total: transport + labor + service + parts };
+    }
+
+    function previewAll() {
+      const jobs = loadJobs();
+      const b = computeBill(repairType.value, km.value, getPartsList().subtotal);
+      approvalField.classList.toggle("hidden", !b.needsApproval); appWarn.classList.toggle("hidden", !b.needsApproval);
+      const dmsRaw = dmsNo.value.trim();
+      if (dmsRaw) {
+        const c = jobs.filter(j => j.dmsNo.toLowerCase() === dmsRaw.toLowerCase()).length;
+        dmsWarn.textContent = `Repeat DMS Alert: "${dmsRaw}" already exists ${c} time(s) in ${workshop.toUpperCase()}.`;
+        dmsWarn.classList.toggle("hidden", c === 0);
+      } else dmsWarn.classList.add("hidden");
+      const days = calcDaysDiff(receivedDate.value, completedDate.value);
+      overdueWarn.classList.toggle("hidden", !(days !== null && days > 90));
+      calcStrip.innerHTML = `
+        <span>KM: <strong>${b.billedKm}</strong></span><span>Transport: <strong>Rs. ${b.transport.toLocaleString()}</strong></span>
+        <span>Labor (${doneBy.value}): <strong>Rs. ${b.labor.toLocaleString()}</strong></span><span>Service: <strong>Rs. ${b.service.toLocaleString()}</strong></span>
+        <span>Parts: <strong>Rs. ${b.parts.toLocaleString()}</strong></span>${days !== null ? `<span>Days: <strong>${days}</strong></span>` : ""}
+        <span class="grand">Total: Rs. ${b.total.toLocaleString()}</span>
+      `;
+    }
+
+    function notify(text, type) { msg.textContent = text; msg.className = `alert ${type}`; }
+    function saveJob() {
+      const jobs = loadJobs();
+      const jNo = jobNo.value.trim(), dNo = dmsNo.value.trim(), cBy = complainBy.value.trim(), bName = brandName.value.trim();
+      const mName = modelName.value.trim(), oName = outletName.value.trim(), oAddr = outletAddress.value.trim(), rec = receivedDate.value, comp = completedDate.value;
+      if (!jNo || !dNo || !cBy || !bName || !mName || !oName || !oAddr || !rec) return notify("Please fill all required (*) fields.", "err");
+      if (jobs.some(j => j.jobNo.toLowerCase() === jNo.toLowerCase())) return notify(`Duplicate Job No blocked: "${jNo}".`, "err");
+      const { items: partsItems, subtotal: partsSubtotal } = getPartsList();
+      const b = computeBill(repairType.value, km.value, partsSubtotal), days = calcDaysDiff(rec, comp);
+      jobs.unshift({
+        jobNo: jNo, dmsNo: dNo, invoiceNo: invoiceNo.value.trim() || "-", complainBy: cBy, brandName: bName,
+        category: category.value, modelName: mName, doneBy: doneBy.value,
+        tech: tech.value.trim() || (doneBy.value === "helper" ? "Helper" : "Owner"),
+        outletName: oName, outletAddress: oAddr, receivedDate: rec, completedDate: comp, daysDiff: days,
+        overdueRisk: days !== null && days > 90, type: repairType.value, km: Number(km.value) || 0,
+        partsItems, status: status.value, approvalStatus: b.needsApproval ? approvalStatus.value : "Not Required", bill: b
+      });
+      saveJobs(jobs); resetForm(false); render(); notify(`Saved ${jNo} — Total Rs. ${b.total.toLocaleString()}`, "ok");
+    }
+    function resetForm(clearMsg = true) {
+      jobForm.reset(); brandName.value = "Elephant House"; receivedDate.value = todayStr; km.value = 20;
+      partsRows.innerHTML = ""; addPartRow(); if (clearMsg) msg.className = "alert hidden"; previewAll();
+    }
+    function openEditModal(jobNo) {
+      const j = loadJobs().find(x => x.jobNo === jobNo); if (!j) return;
+      editOriginalJobNo.value = j.jobNo; editJobTitle.textContent = j.jobNo; editJobNo.value = j.jobNo;
+      editDmsNo.value = j.dmsNo; editInvoiceNo.value = j.invoiceNo === "-" ? "" : j.invoiceNo;
+      editDoneBy.value = j.doneBy || "owner"; editTech.value = j.tech || ""; editStatus.value = j.status;
+      editReceivedDate.value = j.receivedDate || ""; editCompletedDate.value = j.completedDate || "";
+      editApprovalStatus.value = j.approvalStatus || "Not Required"; editKm.value = j.km ?? 0; editPartsSubtotal.value = j.bill?.parts ?? 0;
+      editModal.classList.add("open");
+    }
+    function closeEditModal() { editModal.classList.remove("open"); }
+    function saveEditedJob() {
+      const orig = editOriginalJobNo.value, nextNo = editJobNo.value.trim(), dms = editDmsNo.value.trim(), rec = editReceivedDate.value, comp = editCompletedDate.value;
+      if (!nextNo || !dms || !rec) return notify("Job No, DMS No, and Received Date are required.", "err");
+      const jobs = loadJobs();
+      if (jobs.some(j => j.jobNo !== orig && j.jobNo.toLowerCase() === nextNo.toLowerCase())) return notify(`Duplicate Job No "${nextNo}".`, "err");
+      const idx = jobs.findIndex(j => j.jobNo === orig); if (idx === -1) return;
+      const cur = jobs[idx], kmVal = Number(editKm.value) || 0, partsVal = Number(editPartsSubtotal.value) || 0;
+      const bill = computeBill(cur.type, kmVal, partsVal), days = calcDaysDiff(rec, comp);
+      jobs[idx] = {
+        ...cur, jobNo: nextNo, dmsNo: dms, invoiceNo: editInvoiceNo.value.trim() || "-", doneBy: editDoneBy.value,
+        tech: editTech.value.trim() || (editDoneBy.value === "helper" ? "Helper" : "Owner"), status: editStatus.value,
+        receivedDate: rec, completedDate: comp, daysDiff: days, overdueRisk: days !== null && days > 90,
+        km: kmVal, approvalStatus: bill.needsApproval ? editApprovalStatus.value : "Not Required", bill
+      };
+      saveJobs(jobs); closeEditModal(); render(); notify(`Updated ${nextNo}.`, "ok");
+    }
+    function deleteJobFromModal() {
+      const orig = editOriginalJobNo.value; if (!confirm(`Delete ${orig}?`)) return;
+      saveJobs(loadJobs().filter(j => j.jobNo !== orig)); closeEditModal(); render(); notify(`Deleted ${orig}.`, "ok");
+    }
+    function updateStatus(jobNo, st) { saveJobs(loadJobs().map(j => j.jobNo === jobNo ? { ...j, status: st } : j)); render(); }
+    function clearWorkshopData() {
+      if (!confirm(`Clear all ${workshop.toUpperCase()} jobs, attendance & fuel?`)) return;
+      ["jobs","att","fuel"].forEach(p => localStorage.removeItem(key(p))); render(); notify(`${workshop.toUpperCase()} cleared.`, "ok");
+    }
+    function switchWorkshop(ws) {
+      workshop = ws; const label = ws === "negombo" ? "Negombo" : "Kegalle";
+      wsLabel.textContent = formWsName.textContent = techWsName.textContent = label;
+      wsNegombo.classList.toggle("active-ws", ws === "negombo"); wsKegalle.classList.toggle("active-ws", ws === "kegalle");
+      previewAll(); render();
+    }
+    function switchTab(tab) {
+      const owner = tab === "owner";
+      ownerSection.classList.toggle("hidden", !owner); techSection.classList.toggle("hidden", owner);
+      tabOwner.classList.toggle("active-tab", owner); tabTech.classList.toggle("active-tab", !owner);
+    }
+    function setCat(c) { catFilter = c; document.querySelectorAll(".cat-chip").forEach(b => b.classList.toggle("active", b.dataset.cat === c)); render(); }
+    function setStatusFilter(s) { statusFilter = s; document.querySelectorAll(".st-chip").forEach(b => b.classList.toggle("active", b.dataset.st === s)); render(); }
+    function exportCsv() {
+      const rows = [["JobNo","DMSNo","InvoiceNo","Outlet","Category","DoneBy","Received","Completed","Transport","Labor","Service","Parts","Total","Status"]];
+      loadJobs().forEach(j => rows.push([j.jobNo,j.dmsNo,j.invoiceNo,j.outletName,j.category,j.doneBy||"owner",j.receivedDate||"",j.completedDate||"",j.bill.transport,j.bill.labor,j.bill.service,j.bill.parts,j.bill.total,j.status]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = `rukshan-engineer-${workshop}-${monthFilter.value || "all"}.csv`; a.click();
+    }
+
+    function render() {
+      const allJobs = loadJobs(), counts = {};
+      allJobs.forEach(j => { const k = j.dmsNo.toLowerCase(); counts[k] = (counts[k] || 0) + 1; });
+      const month = monthFilter.value, q = searchDms.value.trim().toLowerCase();
+      const monthJobs = month ? allJobs.filter(j => (j.receivedDate || "").startsWith(month)) : allJobs;
+      const mTotal = monthJobs.reduce((s, j) => s + j.bill.total, 0);
+      const mComp = monthJobs.filter(j => j.status === "Completed").length;
+      const mAct = monthJobs.filter(j => ["Pending","Assigned","Repairing"].includes(j.status)).length;
+      const mBad = monthJobs.filter(j => ["Cancelled","Unrepairable"].includes(j.status)).length;
+      monthSummary.textContent = `${month || "All"}: ${monthJobs.length} Jobs | Done ${mComp} | Active ${mAct} | Cancel/Unrepair ${mBad} | Rs. ${mTotal.toLocaleString()}`;
+
+      const att = loadAtt(), curDay = att[attDate.value || todayStr] || {};
+      attOwner.checked = !!curDay.owner; attHelper.checked = !!curDay.helper;
+      const mAttEntries = Object.entries(att).filter(([d]) => !month || d.startsWith(month));
+      attMonthCount.textContent = `Month Days: Owner ${mAttEntries.filter(([,v]) => v.owner).length}d • Helper ${mAttEntries.filter(([,v]) => v.helper).length}d`;
+
+      const fuelMonth = month ? loadFuel().filter(f => (f.date || "").startsWith(month)) : loadFuel();
+      const fuelQtySum = fuelMonth.reduce((s, f) => s + (Number(f.qty) || 0), 0);
+      const fuelAmtSum = fuelMonth.reduce((s, f) => s + (Number(f.amt) || 0), 0);
+      fuelMonthStats.textContent = `${fuelQtySum.toLocaleString()} L • Rs. ${fuelAmtSum.toLocaleString()}`;
+      fuelList.innerHTML = fuelMonth.slice(0, 6).map(f => `<div>• ${f.date} — ${f.note}: ${f.qty}L (Rs. ${Number(f.amt).toLocaleString()})</div>`).join("") || "No fuel entries this month.";
+
+      const filtered = monthJobs.filter(j =>
+        (catFilter === "all" || j.category === catFilter) && (statusFilter === "all" || j.status === statusFilter) &&
+        (!q || j.dmsNo.toLowerCase().includes(q) || j.jobNo.toLowerCase().includes(q) || j.outletName.toLowerCase().includes(q))
+      );
+
+      sJobs.textContent = filtered.length;
+      sDms.textContent = filtered.filter(j => counts[j.dmsNo.toLowerCase()] > 1).length;
+      sApp.textContent = filtered.filter(j => j.bill.needsApproval && j.approvalStatus !== "Approved").length;
+      sTransport.textContent = filtered.reduce((s, j) => s + j.bill.transport, 0).toLocaleString();
+      sHelperLabor.textContent = filtered.filter(j => j.doneBy === "helper").reduce((s, j) => s + j.bill.labor, 0).toLocaleString();
+      sOwnerLabor.textContent = filtered.filter(j => (j.doneBy || "owner") === "owner").reduce((s, j) => s + j.bill.labor, 0).toLocaleString();
+      sFuelCost.textContent = fuelAmtSum.toLocaleString();
+      sTotal.textContent = filtered.reduce((s, j) => s + j.bill.total, 0).toLocaleString();
+
+      tbody.innerHTML = filtered.length ? filtered.map(j => {
+        const dup = counts[j.dmsNo.toLowerCase()] > 1;
+        const app = !j.bill.needsApproval ? `<span class="pill muted">No</span>` : j.approvalStatus === "Approved" ? `<span class="pill ok">Approved</span>` : `<span class="pill warn">Pending</span>`;
+        const risk = j.overdueRisk ? `<span class="pill err">100% (${j.daysDiff}d)</span>` : j.daysDiff !== null ? `<span class="pill ok">${j.daysDiff}d</span>` : `<span class="pill muted">-</span>`;
+        return `<tr>
+          <td><strong>${j.jobNo}</strong></td><td class="${dup ? "dms-dup" : ""}">${j.dmsNo}${dup ? " (Repeat)" : ""}</td>
+          <td>${j.invoiceNo}</td><td>${j.outletName}</td><td>${j.category}</td>
+          <td><span class="pill ${j.doneBy === "helper" ? "warn" : "muted"}">${j.doneBy === "helper" ? "Helper" : "Owner"}</span></td>
+          <td>${j.receivedDate || "-"}</td><td>${j.completedDate || "-"}</td><td>${risk}</td>
+          <td>Rs. ${j.bill.transport.toLocaleString()}</td><td>Rs. ${j.bill.labor.toLocaleString()}</td>
+          <td>Rs. ${j.bill.service.toLocaleString()}</td><td>Rs. ${j.bill.parts.toLocaleString()}</td>
+          <td>${app}</td><td><strong>Rs. ${j.bill.total.toLocaleString()}</strong></td><td>${j.status}</td>
+          <td><button type="button" class="btn btn-soft" onclick="openEditModal('${j.jobNo}')">Edit</button></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="17" style="text-align:center;color:#64748b;padding:22px;">No jobs in ${workshop.toUpperCase()}.</td></tr>`;
+
+      techGrid.innerHTML = allJobs.length ? allJobs.map(j => `
+        <div class="tech-card">
+          <strong>${j.jobNo}</strong> — ${j.outletName} (${j.category})
+          <p style="margin:6px 0 2px;font-size:12px;">DMS: <span class="${counts[j.dmsNo.toLowerCase()] > 1 ? "dms-dup" : ""}">${j.dmsNo}</span> • ${j.doneBy === "helper" ? "Helper" : "Owner"} (${j.tech})</p>
+          <p style="margin:0 0 8px;font-size:12px;">${j.outletAddress}</p>
+          <select onchange="updateStatus('${j.jobNo}', this.value)" style="width:100%;height:35px;border-radius:8px;border:1px solid #cbd5e1;">
+            ${["Pending","Assigned","Repairing","Completed","Cancelled","Unrepairable"].map(s => `<option ${j.status === s ? "selected" : ""}>${s}</option>`).join("")}
+          </select>
+        </div>
+      `).join("") : `<p style="color:#64748b;">No jobs in ${workshop.toUpperCase()}.</p>`;
+    }
+
+    addPartRow(); previewAll(); render();
+  </script>
+</body>
+</html>
