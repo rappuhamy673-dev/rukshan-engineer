@@ -110,6 +110,13 @@
     .pill.ok { background: var(--green-bg); color: #166534; } .pill.warn { background: var(--amber-bg); color: #92400e; }
     .pill.err { background: var(--red-bg); color: #991b1b; } .pill.muted { background: #e2e8f0; color: #334155; }
 
+    .st-pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .st-completed { background: #dcfce7; color: #166534; }
+    .st-pending { background: #fef3c7; color: #92400e; }
+    .st-active { background: #e0f2fe; color: #0369a1; }
+    .st-cancelled { background: #fee2e2; color: #991b1b; }
+    .st-unrepairable { background: #e2e8f0; color: #334155; text-decoration: line-through; }
+
     .att-list { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .att-item { display: flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid var(--line); padding: 7px 11px; border-radius: 10px; font-size: 13px; font-weight: 700; }
     .tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
@@ -495,6 +502,18 @@
     attDate.value = savedAttDate || (monthFilter.value ? `${monthFilter.value}-01` : todayStr);
     receivedDate.value = localStorage.getItem("rukshan_last_received_date") || (monthFilter.value ? `${monthFilter.value}-01` : todayStr);
 
+    function statusBadge(st) {
+      const map = {
+        "Completed": "st-completed",
+        "Pending": "st-pending",
+        "Assigned": "st-active",
+        "Repairing": "st-active",
+        "Cancelled": "st-cancelled",
+        "Unrepairable": "st-unrepairable"
+      };
+      return `<span class="st-pill ${map[st] || "st-pending"}">${st}</span>`;
+    }
+
     function onMonthChange() {
       localStorage.setItem("rukshan_selected_month", monthFilter.value);
       render();
@@ -841,7 +860,7 @@
           <td>${j.receivedDate || "-"}</td><td>${j.completedDate || "-"}</td><td>${risk}</td>
           <td>Rs. ${j.bill.transport.toLocaleString()}</td><td>Rs. ${j.bill.labor.toLocaleString()}</td>
           <td>Rs. ${j.bill.service.toLocaleString()}</td><td>Rs. ${j.bill.parts.toLocaleString()}</td>
-          <td>${app}</td><td><strong>Rs. ${j.bill.total.toLocaleString()}</strong></td><td>${j.status}</td>
+          <td>${app}</td><td><strong>Rs. ${j.bill.total.toLocaleString()}</strong></td><td>${statusBadge(j.status)}</td>
           <td><button type="button" class="btn btn-soft" onclick="openEditModal('${j.jobNo}')">Edit</button></td>
         </tr>`;
       }).join("") : `<tr><td colspan="17" style="text-align:center;color:#64748b;padding:22px;">No jobs in ${workshop.toUpperCase()} for this view.</td></tr>`;
@@ -850,8 +869,11 @@
         const whoText = (j.type !== "small" && j.repairedBy === "dinuka") ? "Dinuka" : "Rukshan (Owner)";
         return `
           <div class="tech-card">
-            <strong class="job-hl">${j.jobNo}</strong> — ${j.outletName} (${j.category})
-            <p style="margin:6px 0 2px;font-size:12px;">DMS: <span class="${j.dmsNo !== "-" && counts[(j.dmsNo || "").toLowerCase()] > 1 ? "dms-dup" : "dms-ok"}">${j.dmsNo}</span> • ${whoText}</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong class="job-hl">${j.jobNo}</strong>
+              ${statusBadge(j.status)}
+            </div>
+            <p style="margin:6px 0 2px;font-size:12px;">${j.outletName} (${j.category}) • DMS: <span class="${j.dmsNo !== "-" && counts[(j.dmsNo || "").toLowerCase()] > 1 ? "dms-dup" : "dms-ok"}">${j.dmsNo}</span> • ${whoText}</p>
             <p style="margin:0 0 8px;font-size:12px;">${j.outletAddress}</p>
             <select onchange="updateStatus('${j.jobNo}', this.value)" style="width:100%;height:35px;border-radius:8px;border:1px solid #cbd5e1;">
               ${["Pending","Assigned","Repairing","Completed","Cancelled","Unrepairable"].map(s => `<option ${j.status === s ? "selected" : ""}>${s}</option>`).join("")}
