@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rukshan Engineer — Service App</title>
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rukshan Eng" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1220'/%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='%23dc2626'/%3E%3Cpath d='M32 15L46 23V41L32 49L18 41V23L32 15Z' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Ctext x='32' y='37' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='16' font-weight='900'%3ERE%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1220'/%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='%23dc2626'/%3E%3Cpath d='M32 15L46 23V41L32 49L18 41V23L32 15Z' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Ctext x='32' y='37' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='16' font-weight='900'%3ERE%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.json" />
+
   <style>
     :root {
       --bg: #0b1220; --panel: #111a2e; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
@@ -13,14 +22,6 @@
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Segoe UI", system-ui, Arial, sans-serif; background: #f1f5f9; color: var(--ink); }
 
-    .season-bar { height: 4px; width: 100%; }
-    .season-bar.xmas {
-      background: repeating-linear-gradient(90deg, #ef4444 0 14px, #ffffff 14px 22px, #16a34a 22px 36px, #ffffff 36px 44px);
-    }
-    .season-bar.ny {
-      background: linear-gradient(90deg, #f59e0b, #fef08a, #0284c7, #f59e0b);
-    }
-
     .app-header {
       background: linear-gradient(120deg, var(--bg), var(--panel)); color: #fff;
       padding: 14px 22px; display: flex; justify-content: space-between; align-items: center;
@@ -28,14 +29,8 @@
       box-shadow: 0 8px 24px rgba(2, 6, 23, 0.25);
     }
     .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .logo-svg { width: 210px; height: 52px; flex: 0 0 auto; border-radius: 14px; }
+    .logo-svg { width: 256px; height: 54px; flex: 0 0 auto; border-radius: 14px; }
     .brand-meta p { margin: 0; font-size: 12px; color: #cbd5e1; }
-    .season-pill {
-      display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 800; border: 1px solid rgba(255,255,255,0.28);
-    }
-    .season-pill.xmas { background: rgba(220, 38, 38, 0.25); color: #fef2f2; }
-    .season-pill.ny { background: rgba(245, 158, 11, 0.25); color: #fef3c7; }
 
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .seg {
@@ -73,10 +68,14 @@
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 12px; font-weight: 700; color: #334155; }
     .field input, .field select { height: 39px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 10px; font-size: 13px; background: #fff; }
+    .field input[disabled], .field select[disabled] { background: #f1f5f9; color: #475569; }
 
     .parts { margin-top: 12px; background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-    .part-row { display: grid; grid-template-columns: 2.2fr 0.8fr 1fr 1fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .part-row { display: grid; grid-template-columns: 2.3fr 0.7fr 1fr 1fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
     @media (max-width: 720px) { .part-row { grid-template-columns: 1fr 1fr; } }
+    .part-row input { height: 38px; border: 1px solid #cbd5e1; border-radius: 9px; padding: 0 10px; font-size: 13px; background: #fff; }
+    .part-row input[readonly] { background: #eef2f6; font-weight: 700; }
+    .part-hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
 
     .alert { margin-top: 10px; padding: 10px 13px; border-radius: 10px; font-size: 13px; font-weight: 700; }
     .alert.err { background: var(--red-bg); color: #991b1b; border: 1px solid #fca5a5; }
@@ -120,20 +119,28 @@
   </style>
 </head>
 <body>
-  <div id="seasonBar" class="season-bar hidden"></div>
-
   <header class="app-header">
     <div class="brand">
-      <svg class="logo-svg" viewBox="0 0 220 56" fill="none" aria-label="Rukshan Engineer">
-        <rect width="220" height="56" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.35"/>
-        <rect x="8" y="8" width="40" height="40" rx="11" fill="#dc2626"/>
-        <text x="28" y="34" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="900">RE</text>
-        <text x="58" y="27" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="0.4">RUKSHAN</text>
-        <text x="58" y="43" fill="#bae6fd" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.2">ENGINEER</text>
+      <svg class="logo-svg" viewBox="0 0 260 56" fill="none" aria-label="Rukshan Engineer">
+        <defs>
+          <linearGradient id="reLogoBg" x1="0" y1="0" x2="260" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#111a2e"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+          <linearGradient id="reAccent" x1="8" y1="8" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ef4444"/>
+            <stop offset="100%" stop-color="#991b1b"/>
+          </linearGradient>
+        </defs>
+        <rect width="260" height="56" rx="14" fill="url(#reLogoBg)" stroke="#38bdf8" stroke-opacity="0.4"/>
+        <rect x="8" y="8" width="40" height="40" rx="11" fill="url(#reAccent)"/>
+        <path d="M28 15L39 21.5V34.5L28 41L17 34.5V21.5L28 15Z" stroke="#ffffff" stroke-width="2" fill="rgba(255,255,255,0.08)"/>
+        <circle cx="28" cy="28" r="4" fill="#bae6fd"/>
+        <text x="58" y="27" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="800" letter-spacing="0.6">RUKSHAN ENGINEER</text>
+        <text x="58" y="42" fill="#7dd3fc" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.4">COOLER &amp; FREEZER SERVICE</text>
       </svg>
       <div class="brand-meta">
-        <span id="seasonBadge" class="season-pill hidden"></span>
-        <p style="margin-top:4px;">Workshop: <strong id="wsLabel">Negombo</strong> • <span id="netBadge">Offline Ready</span></p>
+        <p>Workshop: <strong id="wsLabel">Negombo</strong> • <span id="netBadge">Offline Ready</span></p>
       </div>
     </div>
 
@@ -142,7 +149,6 @@
       <button type="button" id="wsKegalle" class="seg" onclick="switchWorkshop('kegalle')">Kegalle</button>
       <button type="button" id="tabOwner" class="seg active-tab" onclick="switchTab('owner')">Owner</button>
       <button type="button" id="tabTech" class="seg" onclick="switchTab('tech')">Technician</button>
-      <button type="button" id="seasonToggleBtn" class="seg" onclick="cycleSeasonMode()">Decor: Auto</button>
       <button type="button" class="seg" onclick="exportCsv()">Export CSV</button>
     </div>
   </header>
@@ -159,8 +165,8 @@
         <div class="kpi red"><span>Repeat DMS</span><strong id="sDms">0</strong></div>
         <div class="kpi amber"><span>EH Approval (&gt;20k)</span><strong id="sApp">0</strong></div>
         <div class="kpi blue"><span>Transport Payout</span><strong id="sTransport">0</strong></div>
-        <div class="kpi amber"><span>Helper Labor (Rs.2500/job)</span><strong id="sHelperLabor">0</strong></div>
-        <div class="kpi"><span>Owner Labor</span><strong id="sOwnerLabor">0</strong></div>
+        <div class="kpi amber"><span>Dinuka Labor (Rs.2500/large)</span><strong id="sDinukaLabor">0</strong></div>
+        <div class="kpi"><span>Rukshan Labor</span><strong id="sOwnerLabor">0</strong></div>
         <div class="kpi red"><span>Fuel Expense (LKR)</span><strong id="sFuelCost">0</strong></div>
         <div class="kpi green"><span>Total Billing (LKR)</span><strong id="sTotal">0</strong></div>
       </div>
@@ -168,12 +174,11 @@
       <div class="two-col">
         <div class="box" style="margin-bottom:0;">
           <div class="box-head">
-            <h2>Attendance (Mark Present)</h2>
+            <h2>Accountant Attendance</h2>
             <input type="date" id="attDate" onchange="render()" style="height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:0 8px;" />
           </div>
           <div class="att-list">
-            <label class="att-item"><input type="checkbox" id="attOwner" onchange="toggleAttendance()" /> Owner Present</label>
-            <label class="att-item"><input type="checkbox" id="attHelper" onchange="toggleAttendance()" /> Helper (Golaya) Present</label>
+            <label class="att-item"><input type="checkbox" id="attAccountant" onchange="toggleAttendance()" /> Accountant Present</label>
             <span id="attMonthCount" class="pill muted"></span>
             <button type="button" class="btn btn-soft" onclick="openAttendanceLog()">View Log</button>
           </div>
@@ -206,36 +211,35 @@
           <div class="field"><label>Job No* (Unique)</label><input id="jobNo" placeholder="JOB-1001" /></div>
           <div class="field"><label>DMS No* (Repeat = Red)</label><input id="dmsNo" placeholder="DMS-501" oninput="previewAll()" /></div>
           <div class="field"><label>Invoice No</label><input id="invoiceNo" placeholder="INV-001" /></div>
-          <div class="field"><label>Complain Given By*</label><input id="complainBy" placeholder="Shop Manager" /></div>
-
-          <div class="field"><label>Brand Name*</label><input id="brandName" value="Elephant House" /></div>
           <div class="field"><label>Category*</label>
-            <select id="category" onchange="syncRepairOptions()">
+            <select id="category" onchange="onCategoryChange()">
               <option value="cooler">Cooler</option>
               <option value="freezer">Freezer</option>
             </select>
           </div>
+
+          <div class="field"><label>Complain Given By* (Auto)</label><input id="complainBy" value="Mr. Dinesh" /></div>
+          <div class="field"><label>Brand Name*</label><input id="brandName" value="Elephant House" /></div>
           <div class="field"><label>Model*</label><input id="modelName" placeholder="300L / Double Door" /></div>
-          <div class="field"><label>Repaired By*</label>
-            <select id="doneBy" onchange="previewAll()">
-              <option value="owner">Owner</option>
-              <option value="helper">Helper (Golaya — Rs. 2,500 Labor)</option>
-            </select>
-          </div>
-
-          <div class="field"><label>Technician Name</label><input id="tech" placeholder="Kasun" /></div>
-          <div class="field"><label>Outlet Name*</label><input id="outletName" placeholder="Saman Stores" /></div>
-          <div class="field"><label>Outlet Address*</label><input id="outletAddress" placeholder="Negombo Rd" /></div>
-          <div class="field"><label>Received Date*</label><input id="receivedDate" type="date" onchange="previewAll()" /></div>
-
-          <div class="field"><label>Completed Date</label><input id="completedDate" type="date" onchange="previewAll()" /></div>
           <div class="field"><label>Repair Type*</label>
-            <select id="repairType" onchange="previewAll()">
+            <select id="repairType" onchange="syncRepairedBy()">
               <option value="small">Small Repair (Bike - On-site)</option>
               <option value="cooler">Large Cooler (Lorry ×2)</option>
               <option value="freezer">Large Freezer (Lorry ×2)</option>
             </select>
           </div>
+
+          <div class="field"><label>Repaired By*</label>
+            <select id="repairedBy" onchange="previewAll()">
+              <option value="owner">Rukshan (Owner)</option>
+              <option value="dinuka">Dinuka</option>
+            </select>
+          </div>
+          <div class="field"><label>Outlet Name*</label><input id="outletName" placeholder="Saman Stores" /></div>
+          <div class="field"><label>Outlet Address*</label><input id="outletAddress" placeholder="Negombo Rd" /></div>
+          <div class="field"><label>Received Date*</label><input id="receivedDate" type="date" onchange="previewAll()" /></div>
+
+          <div class="field"><label>Completed Date</label><input id="completedDate" type="date" onchange="previewAll()" /></div>
           <div class="field"><label>One-way Distance (km)*</label><input id="km" type="number" min="0" step="0.1" value="20" oninput="previewAll()" /></div>
           <div class="field"><label>Status</label>
             <select id="status">
@@ -254,10 +258,12 @@
 
         <div class="parts">
           <div class="box-head" style="margin-bottom:8px;">
-            <strong style="font-size:13px;">Spare Parts Used</strong>
+            <strong style="font-size:13px;">Spare Parts Used (Auto-Fill EH Rate Card)</strong>
             <button type="button" class="btn btn-blue" onclick="addPartRow()">+ Add Part</button>
           </div>
+          <datalist id="ehPartsCatalog"></datalist>
           <div id="partsRows"></div>
+          <div class="part-hint">Type part name to select from Elephant House rate card (price auto-fills). Items marked "Market Price" need manual price entry.</div>
         </div>
 
         <div id="dmsWarn" class="alert err hidden"></div>
@@ -293,7 +299,7 @@
             <thead>
               <tr>
                 <th>Job No</th><th>DMS No</th><th>Invoice</th><th>Outlet</th><th>Category</th>
-                <th>Done By</th><th>Received</th><th>Completed</th><th>90d Risk</th><th>Transport</th>
+                <th>Repaired By</th><th>Received</th><th>Completed</th><th>90d Risk</th><th>Transport</th>
                 <th>Labor</th><th>Srv</th><th>Parts</th><th>EH Approval</th><th>Total</th><th>Status</th><th>Action</th>
               </tr>
             </thead>
@@ -312,14 +318,14 @@
   </main>
 
   <div id="attModal" class="modal">
-    <div class="modal-panel" style="max-width:560px;">
+    <div class="modal-panel" style="max-width:520px;">
       <div class="box-head">
-        <h2>Attendance Log (<span id="attModalMonth"></span>)</h2>
+        <h2>Accountant Attendance Log (<span id="attModalMonth"></span>)</h2>
         <button type="button" class="btn btn-soft" onclick="closeAttendanceLog()">Close</button>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Date</th><th>Owner</th><th>Helper (Golaya)</th></tr></thead>
+          <thead><tr><th>Date</th><th>Accountant</th></tr></thead>
           <tbody id="attLogBody"></tbody>
         </table>
       </div>
@@ -338,9 +344,8 @@
         <div class="field"><label>DMS No*</label><input id="editDmsNo" /></div>
         <div class="field"><label>Invoice No</label><input id="editInvoiceNo" /></div>
         <div class="field"><label>Repaired By</label>
-          <select id="editDoneBy"><option value="owner">Owner</option><option value="helper">Helper</option></select>
+          <select id="editRepairedBy"><option value="owner">Rukshan (Owner)</option><option value="dinuka">Dinuka</option></select>
         </div>
-        <div class="field"><label>Technician</label><input id="editTech" /></div>
         <div class="field"><label>Status*</label>
           <select id="editStatus">
             <option>Pending</option><option>Assigned</option><option>Repairing</option>
@@ -365,45 +370,116 @@
   </div>
 
   <script>
+    const EH_PARTS_CATALOG = {
+      // 1. Compressors
+      "Compressor_1/2 HP": 40400,
+      "Compressor_1/3 HP": 34000,
+      "Compressor_1/4 HP": 31500,
+      "Compressor_1/5 HP": 25200,
+      "Compressor_3/8 HP": 38000,
+      // 2. Gas
+      "Re-Gass": 7500,
+      // 3. Electrical Items
+      "Tube Bulb_4 Ft": 400,
+      "Tube Light_1 Feet": 700,
+      "Tube Light_1.5 Feet": 800,
+      "Tube Light_2 Feet": 600,
+      "Tube Light_3 Feet": 1000,
+      "Tube Light_4 Feet": 600,
+      "Led Light_1.5 Feet": 1200,
+      "Led Light_2 Feet": 1400,
+      "Led Light_3 Feet": 1700,
+      "Led Light_4 Feet": 1700,
+      "Light Circuit 12V": 2100,
+      "Light Circuit 24V": 2400,
+      "CFL Screw (Acuma 120) 23W": 1600,
+      "Plug Top_13A": 600,
+      "Plug Top_15A": 600,
+      "Choke_10W": 800,
+      "Choke_20W": 800,
+      "Starting Capacitor": 1300,
+      "Running Capacitor": 1400,
+      "Relay Coil": 1600,
+      "Relay PTC": 1100,
+      "Starters": 200,
+      "Over Load & relay": 1000,
+      "Power Cord_Per Meter": 600,
+      "Re-wiring the system(Rat destroyed the wire system)": 500,
+      // 6. General Spares
+      "Capillary Tube_1 ft": 200,
+      "Copper Rod": 200,
+      "Copper Tube_1/4_1 ft": 300,
+      "Copper Tube_3/16_1 ft": 400,
+      "Copper Tube_5/16_1 ft": 400,
+      "Filter Drier_15 G": 500,
+      "Filter Drier_30 G": 900,
+      "Nut type Filter": 2100,
+      "Charging Valve": 400,
+      "Drain Hose": 1400,
+      // 7. Door & Racks
+      "Door Bush": 300,
+      "Door Gasket (Need Approval - Market Price)": 0,
+      "Front Panel (Need Approval - Market Price)": 0,
+      "Bottle Cooler Complete Door (Need Approval - Market Price)": 0,
+      "Bottle Cooler Glass only (Need Approval - Market Price)": 0,
+      "Door Handle": 2000,
+      "Door Hinge for MBC 125": 2000,
+      "Door Spring": 500,
+      "Caster Wheel": 2300,
+      "Lock": 1300,
+      "Shelves(Racks) 250 up to 400 Coolers": 4250,
+      "Shelves(Racks) 513 up 530 Coolers": 4500,
+      "Shelves(Racks) Double Door Coolers": 22500,
+      "Bottle Opener": 1000,
+      // 8. FAN
+      "Fan Blade": 500,
+      "Fan Bracket": 700,
+      "Fan Motor Circuit": 2700,
+      "Fan motor service": 400,
+      "Fan Motors_3W": 2900,
+      "Fan Motors_Blower": 9800,
+      "Fan Motors_Condenser_10W": 5300,
+      "Fan Motors_Evaporator/Cooling Fan Motor_5W": 4500,
+      "Fan Motors_Sanden Mini Box": 3200,
+      "Fan Motors_Sanden_Dual Sharft (9750)": 9750,
+      "Fan Motors_Sanden_Dual Sharft (700)": 700,
+      "Blower Wheel": 3500,
+      // 9. Thermostat & Condenser
+      "Thermostat_Coolers": 1500,
+      "Thermostat_Freezers": 1500,
+      "Heating Condenser_200 Freezer": 7300,
+      "Heating Condenser_325 Freezer": 14200,
+      "Heating Condenser_359 Freezer": 14200,
+      "Heating Condenser_439 Freezer": 14200,
+      "Heating Condenser_519 Freezer": 17400,
+      "Heating Condenser_818 Freezer": 10000,
+      "Heating Condenser_ISC 270,SVC 250,SPU 253,SPA 253": 13200,
+      "Heating Condenser_ISC 400,SVC 400,SPU 353": 14200,
+      "Heating Condenser_ISC 530,SPU 513,ISC 633": 17400,
+      "Heating Condenser_MBC 125": 24700,
+      "Heating Condenser_Mini Coolers": 6900,
+      "Evaporator Coil_ISC 270,SVC 250,SPU 253,SPA 253": 13200,
+      "Evaporator Coil_ISC 400,SVC 400,SPU 353": 14200,
+      "Evaporator Coil_ISC 530,SPU 513,ISC 633": 17400,
+      "Evaporator Coil_Mini Coolers": 6900
+    };
+
+    (function initCatalogDatalist() {
+      const dl = document.getElementById("ehPartsCatalog");
+      dl.innerHTML = Object.entries(EH_PARTS_CATALOG)
+        .map(([name, price]) => `<option value="${name}" label="${price > 0 ? 'Rs. ' + price.toLocaleString() : 'Market Price'}"></option>`)
+        .join("");
+    })();
+
     let workshop = "negombo", catFilter = "all", statusFilter = "all";
     const todayStr = new Date().toISOString().slice(0, 10);
     receivedDate.value = attDate.value = todayStr;
     monthFilter.value = todayStr.slice(0, 7);
 
-    // Seasonal auto decor: Dec 1-26 = Christmas, Dec 27 - Jan 15 = 2027 Happy New Year
-    let seasonMode = localStorage.getItem("rukshan_season_mode") || "auto";
-    function detectAutoSeason() {
-      const now = new Date(), m = now.getMonth() + 1, d = now.getDate();
-      if (m === 12 && d <= 26) return "xmas";
-      if ((m === 12 && d >= 27) || (m === 1 && d <= 15)) return "ny";
-      return "none";
-    }
-    function applySeasonDecor() {
-      const active = seasonMode === "auto" ? detectAutoSeason() : seasonMode;
-      seasonBar.className = "season-bar" + (active === "xmas" ? " xmas" : active === "ny" ? " ny" : " hidden");
-      if (active === "xmas") {
-        seasonBadge.textContent = "Merry Christmas";
-        seasonBadge.className = "season-pill xmas";
-      } else if (active === "ny") {
-        seasonBadge.textContent = "Happy New Year 2027";
-        seasonBadge.className = "season-pill ny";
-      } else {
-        seasonBadge.className = "season-pill hidden";
-      }
-      seasonToggleBtn.textContent = `Decor: ${seasonMode.toUpperCase()}`;
-    }
-    function cycleSeasonMode() {
-      const order = ["auto", "xmas", "ny", "off"];
-      seasonMode = order[(order.indexOf(seasonMode) + 1) % order.length];
-      localStorage.setItem("rukshan_season_mode", seasonMode);
-      applySeasonDecor();
-    }
-    applySeasonDecor();
-
     function updateNetBadge() { netBadge.textContent = navigator.onLine ? "Online • Offline Ready" : "Offline • Local Saved"; }
     window.addEventListener("online", updateNetBadge); window.addEventListener("offline", updateNetBadge); updateNetBadge();
 
-    function key(part) { return `rukshan_v5_${workshop}_${part}`; }
+    function key(part) { return `rukshan_v6_${workshop}_${part}`; }
     function loadJobs() { try { return JSON.parse(localStorage.getItem(key("jobs")) || "[]"); } catch { return []; } }
     function saveJobs(a) { localStorage.setItem(key("jobs"), JSON.stringify(a)); }
     function loadAtt() { try { return JSON.parse(localStorage.getItem(key("att")) || "{}"); } catch { return {}; } }
@@ -413,7 +489,7 @@
 
     function toggleAttendance() {
       const att = loadAtt(), d = attDate.value || todayStr;
-      att[d] = { owner: attOwner.checked, helper: attHelper.checked };
+      att[d] = { accountant: attAccountant.checked };
       saveAtt(att); render();
     }
     function openAttendanceLog() {
@@ -422,9 +498,8 @@
       const rows = Object.entries(att).filter(([d]) => !month || d.startsWith(month)).sort((a, b) => b[0].localeCompare(a[0]));
       attLogBody.innerHTML = rows.length ? rows.map(([d, v]) => `
         <tr><td><strong>${d}</strong></td>
-        <td>${v.owner ? `<span class="pill ok">Present</span>` : `<span class="pill muted">Absent</span>`}</td>
-        <td>${v.helper ? `<span class="pill ok">Present</span>` : `<span class="pill muted">Absent</span>`}</td></tr>
-      `).join("") : `<tr><td colspan="3" style="text-align:center;color:#64748b;padding:16px;">No attendance marked.</td></tr>`;
+        <td>${v.accountant ? `<span class="pill ok">Present</span>` : `<span class="pill muted">Absent</span>`}</td></tr>
+      `).join("") : `<tr><td colspan="2" style="text-align:center;color:#64748b;padding:16px;">No attendance marked.</td></tr>`;
       attModal.classList.add("open");
     }
     function closeAttendanceLog() { attModal.classList.remove("open"); }
@@ -442,14 +517,28 @@
     function addPartRow(name = "", qty = 1, price = 0) {
       const div = document.createElement("div"); div.className = "part-row";
       div.innerHTML = `
-        <input class="p-name" placeholder="Part name (e.g. Thermostat)" value="${name}" oninput="previewAll()" />
+        <input class="p-name" list="ehPartsCatalog" placeholder="Type part name (e.g. Fan, Condenser...)" value="${name}" oninput="onPartNameInput(this)" onchange="onPartNameInput(this)" />
         <input class="p-qty" type="number" min="1" value="${qty}" oninput="previewAll()" />
         <input class="p-price" type="number" min="0" value="${price}" oninput="previewAll()" />
         <input class="p-sub" readonly value="Rs. 0" />
         <button type="button" class="btn btn-red" onclick="this.parentElement.remove(); previewAll();">X</button>
       `;
-      partsRows.appendChild(div); previewAll();
+      partsRows.appendChild(div);
+      previewAll();
     }
+
+    function onPartNameInput(nameInput) {
+      const row = nameInput.closest(".part-row");
+      const priceInput = row.querySelector(".p-price");
+      const keyName = Object.keys(EH_PARTS_CATALOG).find(k => k.toLowerCase() === nameInput.value.trim().toLowerCase());
+      if (keyName) {
+        nameInput.value = keyName;
+        const p = EH_PARTS_CATALOG[keyName];
+        if (p > 0) priceInput.value = p;
+      }
+      previewAll();
+    }
+
     function getPartsList() {
       let subtotal = 0;
       const items = [...document.querySelectorAll("#partsRows .part-row")].map(r => {
@@ -463,24 +552,50 @@
       });
       return { items, subtotal };
     }
+
     function calcDaysDiff(a, b) {
       if (!a || !b) return null;
       const d1 = new Date(a), d2 = new Date(b);
       return (isNaN(d1) || isNaN(d2)) ? null : Math.round((d2 - d1) / 86400000);
     }
-    function syncRepairOptions() { repairType.value = category.value === "freezer" ? "freezer" : "cooler"; previewAll(); }
-    function computeBill(type, oneWayKm, partsSubtotal) {
-      const km = Math.max(0, Number(oneWayKm) || 0), parts = Math.max(0, Number(partsSubtotal) || 0), labor = 2500;
+
+    function onCategoryChange() {
+      repairType.value = category.value === "freezer" ? "freezer" : "cooler";
+      complainBy.value = category.value === "freezer" ? "Ms. Shakila" : "Mr. Dinesh";
+      syncRepairedBy();
+    }
+
+    function syncRepairedBy() {
+      const isSmall = repairType.value === "small";
+      repairedBy.disabled = isSmall;
+      if (isSmall) repairedBy.value = "owner";
+      previewAll();
+    }
+
+    function computeBill(type, oneWayKm, partsSubtotal, who) {
+      const km = Math.max(0, Number(oneWayKm) || 0), parts = Math.max(0, Number(partsSubtotal) || 0);
+      const isSmall = type === "small";
+      const effectiveWho = isSmall ? "owner" : (who || "owner");
+      const labor = 2500;
       let service = 0, billedKm = km, transport = 0;
-      if (type === "small") transport = km <= 30 ? 2520 : 2520 + (km - 30) * 60;
-      else if (type === "cooler") { billedKm = km * 2; transport = billedKm <= 30 ? 3000 : 3000 + (billedKm - 30) * 120; service = 750; }
-      else { billedKm = km * 2; transport = billedKm <= 30 ? 3180 : 3180 + (billedKm - 30) * 120; service = 750; }
-      return { billedKm, transport, labor, service, parts, needsApproval: parts > 20000, total: transport + labor + service + parts };
+      if (isSmall) {
+        transport = km <= 30 ? 2520 : 2520 + (km - 30) * 60;
+      } else if (type === "cooler") {
+        billedKm = km * 2;
+        transport = billedKm <= 30 ? 3000 : 3000 + (billedKm - 30) * 120;
+        service = 750;
+      } else {
+        billedKm = km * 2;
+        transport = billedKm <= 30 ? 3180 : 3180 + (billedKm - 30) * 120;
+        service = 750;
+      }
+      const dinukaSalary = (!isSmall && effectiveWho === "dinuka") ? labor : 0;
+      return { billedKm, transport, labor, service, parts, dinukaSalary, needsApproval: parts > 20000, total: transport + labor + service + parts };
     }
 
     function previewAll() {
       const jobs = loadJobs();
-      const b = computeBill(repairType.value, km.value, getPartsList().subtotal);
+      const b = computeBill(repairType.value, km.value, getPartsList().subtotal, repairedBy.value);
       approvalField.classList.toggle("hidden", !b.needsApproval); appWarn.classList.toggle("hidden", !b.needsApproval);
       const dmsRaw = dmsNo.value.trim();
       if (dmsRaw) {
@@ -490,9 +605,10 @@
       } else dmsWarn.classList.add("hidden");
       const days = calcDaysDiff(receivedDate.value, completedDate.value);
       overdueWarn.classList.toggle("hidden", !(days !== null && days > 90));
+      const whoLabel = repairType.value === "small" ? "Rukshan (Owner)" : (repairedBy.value === "dinuka" ? "Dinuka" : "Rukshan (Owner)");
       calcStrip.innerHTML = `
         <span>KM: <strong>${b.billedKm}</strong></span><span>Transport: <strong>Rs. ${b.transport.toLocaleString()}</strong></span>
-        <span>Labor (${doneBy.value}): <strong>Rs. ${b.labor.toLocaleString()}</strong></span><span>Service: <strong>Rs. ${b.service.toLocaleString()}</strong></span>
+        <span>Labor (${whoLabel}): <strong>Rs. ${b.labor.toLocaleString()}</strong></span><span>Service: <strong>Rs. ${b.service.toLocaleString()}</strong></span>
         <span>Parts: <strong>Rs. ${b.parts.toLocaleString()}</strong></span>${days !== null ? `<span>Days: <strong>${days}</strong></span>` : ""}
         <span class="grand">Total: Rs. ${b.total.toLocaleString()}</span>
       `;
@@ -505,12 +621,12 @@
       const mName = modelName.value.trim(), oName = outletName.value.trim(), oAddr = outletAddress.value.trim(), rec = receivedDate.value, comp = completedDate.value;
       if (!jNo || !dNo || !cBy || !bName || !mName || !oName || !oAddr || !rec) return notify("Please fill all required (*) fields.", "err");
       if (jobs.some(j => j.jobNo.toLowerCase() === jNo.toLowerCase())) return notify(`Duplicate Job No blocked: "${jNo}".`, "err");
+      const who = repairType.value === "small" ? "owner" : repairedBy.value;
       const { items: partsItems, subtotal: partsSubtotal } = getPartsList();
-      const b = computeBill(repairType.value, km.value, partsSubtotal), days = calcDaysDiff(rec, comp);
+      const b = computeBill(repairType.value, km.value, partsSubtotal, who), days = calcDaysDiff(rec, comp);
       jobs.unshift({
         jobNo: jNo, dmsNo: dNo, invoiceNo: invoiceNo.value.trim() || "-", complainBy: cBy, brandName: bName,
-        category: category.value, modelName: mName, doneBy: doneBy.value,
-        tech: tech.value.trim() || (doneBy.value === "helper" ? "Helper" : "Owner"),
+        category: category.value, modelName: mName, repairedBy: who,
         outletName: oName, outletAddress: oAddr, receivedDate: rec, completedDate: comp, daysDiff: days,
         overdueRisk: days !== null && days > 90, type: repairType.value, km: Number(km.value) || 0,
         partsItems, status: status.value, approvalStatus: b.needsApproval ? approvalStatus.value : "Not Required", bill: b
@@ -519,14 +635,16 @@
     }
     function resetForm(clearMsg = true) {
       jobForm.reset(); brandName.value = "Elephant House"; receivedDate.value = todayStr; km.value = 20;
-      partsRows.innerHTML = ""; addPartRow(); if (clearMsg) msg.className = "alert hidden"; previewAll();
+      complainBy.value = category.value === "freezer" ? "Ms. Shakila" : "Mr. Dinesh";
+      syncRepairedBy(); partsRows.innerHTML = ""; addPartRow(); if (clearMsg) msg.className = "alert hidden"; previewAll();
     }
     function openEditModal(jobNo) {
       const j = loadJobs().find(x => x.jobNo === jobNo); if (!j) return;
       editOriginalJobNo.value = j.jobNo; editJobTitle.textContent = j.jobNo; editJobNo.value = j.jobNo;
       editDmsNo.value = j.dmsNo; editInvoiceNo.value = j.invoiceNo === "-" ? "" : j.invoiceNo;
-      editDoneBy.value = j.doneBy || "owner"; editTech.value = j.tech || ""; editStatus.value = j.status;
-      editReceivedDate.value = j.receivedDate || ""; editCompletedDate.value = j.completedDate || "";
+      editRepairedBy.value = j.type === "small" ? "owner" : (j.repairedBy || "owner");
+      editRepairedBy.disabled = j.type === "small";
+      editStatus.value = j.status; editReceivedDate.value = j.receivedDate || ""; editCompletedDate.value = j.completedDate || "";
       editApprovalStatus.value = j.approvalStatus || "Not Required"; editKm.value = j.km ?? 0; editPartsSubtotal.value = j.bill?.parts ?? 0;
       editModal.classList.add("open");
     }
@@ -538,11 +656,11 @@
       if (jobs.some(j => j.jobNo !== orig && j.jobNo.toLowerCase() === nextNo.toLowerCase())) return notify(`Duplicate Job No "${nextNo}".`, "err");
       const idx = jobs.findIndex(j => j.jobNo === orig); if (idx === -1) return;
       const cur = jobs[idx], kmVal = Number(editKm.value) || 0, partsVal = Number(editPartsSubtotal.value) || 0;
-      const bill = computeBill(cur.type, kmVal, partsVal), days = calcDaysDiff(rec, comp);
+      const who = cur.type === "small" ? "owner" : editRepairedBy.value;
+      const bill = computeBill(cur.type, kmVal, partsVal, who), days = calcDaysDiff(rec, comp);
       jobs[idx] = {
-        ...cur, jobNo: nextNo, dmsNo: dms, invoiceNo: editInvoiceNo.value.trim() || "-", doneBy: editDoneBy.value,
-        tech: editTech.value.trim() || (editDoneBy.value === "helper" ? "Helper" : "Owner"), status: editStatus.value,
-        receivedDate: rec, completedDate: comp, daysDiff: days, overdueRisk: days !== null && days > 90,
+        ...cur, jobNo: nextNo, dmsNo: dms, invoiceNo: editInvoiceNo.value.trim() || "-", repairedBy: who,
+        status: editStatus.value, receivedDate: rec, completedDate: comp, daysDiff: days, overdueRisk: days !== null && days > 90,
         km: kmVal, approvalStatus: bill.needsApproval ? editApprovalStatus.value : "Not Required", bill
       };
       saveJobs(jobs); closeEditModal(); render(); notify(`Updated ${nextNo}.`, "ok");
@@ -570,8 +688,8 @@
     function setCat(c) { catFilter = c; document.querySelectorAll(".cat-chip").forEach(b => b.classList.toggle("active", b.dataset.cat === c)); render(); }
     function setStatusFilter(s) { statusFilter = s; document.querySelectorAll(".st-chip").forEach(b => b.classList.toggle("active", b.dataset.st === s)); render(); }
     function exportCsv() {
-      const rows = [["JobNo","DMSNo","InvoiceNo","Outlet","Category","DoneBy","Received","Completed","Transport","Labor","Service","Parts","Total","Status"]];
-      loadJobs().forEach(j => rows.push([j.jobNo,j.dmsNo,j.invoiceNo,j.outletName,j.category,j.doneBy||"owner",j.receivedDate||"",j.completedDate||"",j.bill.transport,j.bill.labor,j.bill.service,j.bill.parts,j.bill.total,j.status]));
+      const rows = [["JobNo","DMSNo","InvoiceNo","ComplainBy","Outlet","Category","Type","RepairedBy","Received","Completed","Transport","Labor","Service","Parts","Total","Status"]];
+      loadJobs().forEach(j => rows.push([j.jobNo,j.dmsNo,j.invoiceNo,j.complainBy||"",j.outletName,j.category,j.type||"",j.repairedBy==="dinuka"?"Dinuka":"Rukshan (Owner)",j.receivedDate||"",j.completedDate||"",j.bill.transport,j.bill.labor,j.bill.service,j.bill.parts,j.bill.total,j.status]));
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
       a.download = `rukshan-engineer-${workshop}-${monthFilter.value || "all"}.csv`; a.click();
@@ -589,9 +707,9 @@
       monthSummary.textContent = `${month || "All"}: ${monthJobs.length} Jobs | Done ${mComp} | Active ${mAct} | Cancel/Unrepair ${mBad} | Rs. ${mTotal.toLocaleString()}`;
 
       const att = loadAtt(), curDay = att[attDate.value || todayStr] || {};
-      attOwner.checked = !!curDay.owner; attHelper.checked = !!curDay.helper;
-      const mAttEntries = Object.entries(att).filter(([d]) => !month || d.startsWith(month));
-      attMonthCount.textContent = `Month Days: Owner ${mAttEntries.filter(([,v]) => v.owner).length}d • Helper ${mAttEntries.filter(([,v]) => v.helper).length}d`;
+      attAccountant.checked = !!curDay.accountant;
+      const accDays = Object.entries(att).filter(([d, v]) => (!month || d.startsWith(month)) && v.accountant).length;
+      attMonthCount.textContent = `Accountant Days: ${accDays}d`;
 
       const fuelMonth = month ? loadFuel().filter(f => (f.date || "").startsWith(month)) : loadFuel();
       const fuelQtySum = fuelMonth.reduce((s, f) => s + (Number(f.qty) || 0), 0);
@@ -604,12 +722,15 @@
         (!q || j.dmsNo.toLowerCase().includes(q) || j.jobNo.toLowerCase().includes(q) || j.outletName.toLowerCase().includes(q))
       );
 
+      const dinukaLaborSum = filtered.filter(j => j.type !== "small" && j.repairedBy === "dinuka").reduce((s, j) => s + j.bill.labor, 0);
+      const ownerLaborSum = filtered.reduce((s, j) => s + j.bill.labor, 0) - dinukaLaborSum;
+
       sJobs.textContent = filtered.length;
       sDms.textContent = filtered.filter(j => counts[j.dmsNo.toLowerCase()] > 1).length;
       sApp.textContent = filtered.filter(j => j.bill.needsApproval && j.approvalStatus !== "Approved").length;
       sTransport.textContent = filtered.reduce((s, j) => s + j.bill.transport, 0).toLocaleString();
-      sHelperLabor.textContent = filtered.filter(j => j.doneBy === "helper").reduce((s, j) => s + j.bill.labor, 0).toLocaleString();
-      sOwnerLabor.textContent = filtered.filter(j => (j.doneBy || "owner") === "owner").reduce((s, j) => s + j.bill.labor, 0).toLocaleString();
+      sDinukaLabor.textContent = dinukaLaborSum.toLocaleString();
+      sOwnerLabor.textContent = ownerLaborSum.toLocaleString();
       sFuelCost.textContent = fuelAmtSum.toLocaleString();
       sTotal.textContent = filtered.reduce((s, j) => s + j.bill.total, 0).toLocaleString();
 
@@ -617,10 +738,11 @@
         const dup = counts[j.dmsNo.toLowerCase()] > 1;
         const app = !j.bill.needsApproval ? `<span class="pill muted">No</span>` : j.approvalStatus === "Approved" ? `<span class="pill ok">Approved</span>` : `<span class="pill warn">Pending</span>`;
         const risk = j.overdueRisk ? `<span class="pill err">100% (${j.daysDiff}d)</span>` : j.daysDiff !== null ? `<span class="pill ok">${j.daysDiff}d</span>` : `<span class="pill muted">-</span>`;
+        const isDinuka = j.type !== "small" && j.repairedBy === "dinuka";
         return `<tr>
           <td><strong>${j.jobNo}</strong></td><td class="${dup ? "dms-dup" : ""}">${j.dmsNo}${dup ? " (Repeat)" : ""}</td>
           <td>${j.invoiceNo}</td><td>${j.outletName}</td><td>${j.category}</td>
-          <td><span class="pill ${j.doneBy === "helper" ? "warn" : "muted"}">${j.doneBy === "helper" ? "Helper" : "Owner"}</span></td>
+          <td><span class="pill ${isDinuka ? "warn" : "muted"}">${isDinuka ? "Dinuka" : "Rukshan (Owner)"}</span></td>
           <td>${j.receivedDate || "-"}</td><td>${j.completedDate || "-"}</td><td>${risk}</td>
           <td>Rs. ${j.bill.transport.toLocaleString()}</td><td>Rs. ${j.bill.labor.toLocaleString()}</td>
           <td>Rs. ${j.bill.service.toLocaleString()}</td><td>Rs. ${j.bill.parts.toLocaleString()}</td>
@@ -629,19 +751,22 @@
         </tr>`;
       }).join("") : `<tr><td colspan="17" style="text-align:center;color:#64748b;padding:22px;">No jobs in ${workshop.toUpperCase()}.</td></tr>`;
 
-      techGrid.innerHTML = allJobs.length ? allJobs.map(j => `
-        <div class="tech-card">
-          <strong>${j.jobNo}</strong> — ${j.outletName} (${j.category})
-          <p style="margin:6px 0 2px;font-size:12px;">DMS: <span class="${counts[j.dmsNo.toLowerCase()] > 1 ? "dms-dup" : ""}">${j.dmsNo}</span> • ${j.doneBy === "helper" ? "Helper" : "Owner"} (${j.tech})</p>
-          <p style="margin:0 0 8px;font-size:12px;">${j.outletAddress}</p>
-          <select onchange="updateStatus('${j.jobNo}', this.value)" style="width:100%;height:35px;border-radius:8px;border:1px solid #cbd5e1;">
-            ${["Pending","Assigned","Repairing","Completed","Cancelled","Unrepairable"].map(s => `<option ${j.status === s ? "selected" : ""}>${s}</option>`).join("")}
-          </select>
-        </div>
-      `).join("") : `<p style="color:#64748b;">No jobs in ${workshop.toUpperCase()}.</p>`;
+      techGrid.innerHTML = allJobs.length ? allJobs.map(j => {
+        const whoText = (j.type !== "small" && j.repairedBy === "dinuka") ? "Dinuka" : "Rukshan (Owner)";
+        return `
+          <div class="tech-card">
+            <strong>${j.jobNo}</strong> — ${j.outletName} (${j.category})
+            <p style="margin:6px 0 2px;font-size:12px;">DMS: <span class="${counts[j.dmsNo.toLowerCase()] > 1 ? "dms-dup" : ""}">${j.dmsNo}</span> • ${whoText}</p>
+            <p style="margin:0 0 8px;font-size:12px;">${j.outletAddress}</p>
+            <select onchange="updateStatus('${j.jobNo}', this.value)" style="width:100%;height:35px;border-radius:8px;border:1px solid #cbd5e1;">
+              ${["Pending","Assigned","Repairing","Completed","Cancelled","Unrepairable"].map(s => `<option ${j.status === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </div>
+        `;
+      }).join("") : `<p style="color:#64748b;">No jobs in ${workshop.toUpperCase()}.</p>`;
     }
 
-    addPartRow(); previewAll(); render();
+    syncRepairedBy(); addPartRow(); previewAll(); render();
   </script>
 </body>
 </html>
