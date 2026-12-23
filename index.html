@@ -25,7 +25,7 @@
     .app-header {
       background: linear-gradient(120deg, var(--bg), var(--panel)); color: #fff;
       padding: 14px 22px; display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 20;
+      flex-wrap: wrap; gap: 12px; position: relative; z-index: 20;
       box-shadow: 0 8px 24px rgba(2, 6, 23, 0.25);
     }
     .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -156,7 +156,9 @@
   <main class="main">
     <section id="ownerSection">
       <div class="month-bar">
-        <label>Month: <input type="month" id="monthFilter" onchange="render()" /></label>
+        <label>Month: <input type="month" id="monthFilter" min="2025-01" onchange="onMonthChange()" /></label>
+        <button type="button" class="btn btn-soft" onclick="setMonth('2025-08')">Aug 2025</button>
+        <button type="button" class="btn btn-soft" onclick="setMonth('')">All Months</button>
         <span id="monthSummary" class="pill muted"></span>
       </div>
 
@@ -175,7 +177,7 @@
         <div class="box" style="margin-bottom:0;">
           <div class="box-head">
             <h2>Accountant Attendance</h2>
-            <input type="date" id="attDate" onchange="render()" style="height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:0 8px;" />
+            <input type="date" id="attDate" min="2025-01-01" onchange="onAttDateChange()" style="height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:0 8px;" />
           </div>
           <div class="att-list">
             <label class="att-item"><input type="checkbox" id="attAccountant" onchange="toggleAttendance()" /> Accountant Present</label>
@@ -209,19 +211,19 @@
 
         <form id="jobForm" class="grid" onsubmit="event.preventDefault(); saveJob();">
           <div class="field"><label>Job No* (Unique)</label><input id="jobNo" placeholder="JOB-1001" /></div>
-          <div class="field"><label>DMS No* (Repeat = Red)</label><input id="dmsNo" placeholder="DMS-501" oninput="previewAll()" /></div>
+          <div class="field"><label>DMS No (Optional)</label><input id="dmsNo" placeholder="DMS-501" oninput="previewAll()" /></div>
           <div class="field"><label>Invoice No</label><input id="invoiceNo" placeholder="INV-001" /></div>
-          <div class="field"><label>Category*</label>
+          <div class="field"><label>Category</label>
             <select id="category" onchange="onCategoryChange()">
               <option value="cooler">Cooler</option>
               <option value="freezer">Freezer</option>
             </select>
           </div>
 
-          <div class="field"><label>Complain Given By* (Auto)</label><input id="complainBy" value="Mr. Dinesh" /></div>
-          <div class="field"><label>Brand Name*</label><input id="brandName" value="Elephant House" /></div>
-          <div class="field"><label>Model*</label><input id="modelName" placeholder="300L / Double Door" /></div>
-          <div class="field"><label>Repair Type*</label>
+          <div class="field"><label>Complain Given By (Auto)</label><input id="complainBy" value="Mr. Dinesh" /></div>
+          <div class="field"><label>Brand Name</label><input id="brandName" value="Elephant House" /></div>
+          <div class="field"><label>Model</label><input id="modelName" placeholder="300L / Double Door" /></div>
+          <div class="field"><label>Repair Type</label>
             <select id="repairType" onchange="syncRepairedBy()">
               <option value="small">Small Repair (Bike - On-site)</option>
               <option value="cooler">Large Cooler (Lorry ×2)</option>
@@ -229,18 +231,18 @@
             </select>
           </div>
 
-          <div class="field"><label>Repaired By*</label>
+          <div class="field"><label>Repaired By</label>
             <select id="repairedBy" onchange="previewAll()">
               <option value="owner">Rukshan (Owner)</option>
               <option value="dinuka">Dinuka</option>
             </select>
           </div>
-          <div class="field"><label>Outlet Name*</label><input id="outletName" placeholder="Saman Stores" /></div>
-          <div class="field"><label>Outlet Address*</label><input id="outletAddress" placeholder="Negombo Rd" /></div>
-          <div class="field"><label>Received Date*</label><input id="receivedDate" type="date" onchange="previewAll()" /></div>
+          <div class="field"><label>Outlet Name</label><input id="outletName" placeholder="Saman Stores" /></div>
+          <div class="field"><label>Outlet Address</label><input id="outletAddress" placeholder="Negombo Rd" /></div>
+          <div class="field"><label>Received Date*</label><input id="receivedDate" type="date" min="2025-01-01" onchange="previewAll()" /></div>
 
-          <div class="field"><label>Completed Date</label><input id="completedDate" type="date" onchange="previewAll()" /></div>
-          <div class="field"><label>One-way Distance (km)*</label><input id="km" type="number" min="0" step="0.1" value="20" oninput="previewAll()" /></div>
+          <div class="field"><label>Completed Date</label><input id="completedDate" type="date" min="2025-01-01" onchange="previewAll()" /></div>
+          <div class="field"><label>One-way Distance (km)</label><input id="km" type="number" min="0" step="0.1" value="0" oninput="previewAll()" /></div>
           <div class="field"><label>Status</label>
             <select id="status">
               <option>Pending</option><option>Assigned</option><option>Repairing</option>
@@ -341,7 +343,7 @@
       <input type="hidden" id="editOriginalJobNo" />
       <div class="grid">
         <div class="field"><label>Job No* (Unique)</label><input id="editJobNo" /></div>
-        <div class="field"><label>DMS No*</label><input id="editDmsNo" /></div>
+        <div class="field"><label>DMS No</label><input id="editDmsNo" /></div>
         <div class="field"><label>Invoice No</label><input id="editInvoiceNo" /></div>
         <div class="field"><label>Repaired By</label>
           <select id="editRepairedBy"><option value="owner">Rukshan (Owner)</option><option value="dinuka">Dinuka</option></select>
@@ -352,8 +354,8 @@
             <option>Completed</option><option>Cancelled</option><option>Unrepairable</option>
           </select>
         </div>
-        <div class="field"><label>Received Date*</label><input id="editReceivedDate" type="date" /></div>
-        <div class="field"><label>Completed Date</label><input id="editCompletedDate" type="date" /></div>
+        <div class="field"><label>Received Date*</label><input id="editReceivedDate" type="date" min="2025-01-01" /></div>
+        <div class="field"><label>Completed Date</label><input id="editCompletedDate" type="date" min="2025-01-01" /></div>
         <div class="field"><label>EH Approval (&gt;20k Parts)</label>
           <select id="editApprovalStatus">
             <option value="Not Required">Not Required</option><option value="Pending Approval">Pending Approval</option><option value="Approved">Approved</option>
@@ -473,8 +475,33 @@
 
     let workshop = "negombo", catFilter = "all", statusFilter = "all";
     const todayStr = new Date().toISOString().slice(0, 10);
-    receivedDate.value = attDate.value = todayStr;
-    monthFilter.value = todayStr.slice(0, 7);
+
+    // Saved Month & Dates persist across reloads until you change them
+    const savedMonth = localStorage.getItem("rukshan_selected_month");
+    monthFilter.value = savedMonth !== null ? savedMonth : "2025-08";
+    const savedAttDate = localStorage.getItem("rukshan_att_date");
+    attDate.value = savedAttDate || (monthFilter.value ? `${monthFilter.value}-01` : todayStr);
+    receivedDate.value = localStorage.getItem("rukshan_last_received_date") || (monthFilter.value ? `${monthFilter.value}-01` : todayStr);
+
+    function onMonthChange() {
+      localStorage.setItem("rukshan_selected_month", monthFilter.value);
+      render();
+    }
+    function setMonth(val) {
+      monthFilter.value = val;
+      localStorage.setItem("rukshan_selected_month", val);
+      if (val) {
+        attDate.value = `${val}-01`;
+        localStorage.setItem("rukshan_att_date", attDate.value);
+        receivedDate.value = `${val}-01`;
+        localStorage.setItem("rukshan_last_received_date", receivedDate.value);
+      }
+      render();
+    }
+    function onAttDateChange() {
+      localStorage.setItem("rukshan_att_date", attDate.value);
+      render();
+    }
 
     function updateNetBadge() { netBadge.textContent = navigator.onLine ? "Online • Offline Ready" : "Offline • Local Saved"; }
     window.addEventListener("online", updateNetBadge); window.addEventListener("offline", updateNetBadge); updateNetBadge();
@@ -595,11 +622,12 @@
 
     function previewAll() {
       const jobs = loadJobs();
+      if (receivedDate.value) localStorage.setItem("rukshan_last_received_date", receivedDate.value);
       const b = computeBill(repairType.value, km.value, getPartsList().subtotal, repairedBy.value);
       approvalField.classList.toggle("hidden", !b.needsApproval); appWarn.classList.toggle("hidden", !b.needsApproval);
       const dmsRaw = dmsNo.value.trim();
-      if (dmsRaw) {
-        const c = jobs.filter(j => j.dmsNo.toLowerCase() === dmsRaw.toLowerCase()).length;
+      if (dmsRaw && dmsRaw !== "-") {
+        const c = jobs.filter(j => (j.dmsNo || "").toLowerCase() === dmsRaw.toLowerCase()).length;
         dmsWarn.textContent = `Repeat DMS Alert: "${dmsRaw}" already exists ${c} time(s) in ${workshop.toUpperCase()}.`;
         dmsWarn.classList.toggle("hidden", c === 0);
       } else dmsWarn.classList.add("hidden");
@@ -617,10 +645,20 @@
     function notify(text, type) { msg.textContent = text; msg.className = `alert ${type}`; }
     function saveJob() {
       const jobs = loadJobs();
-      const jNo = jobNo.value.trim(), dNo = dmsNo.value.trim(), cBy = complainBy.value.trim(), bName = brandName.value.trim();
-      const mName = modelName.value.trim(), oName = outletName.value.trim(), oAddr = outletAddress.value.trim(), rec = receivedDate.value, comp = completedDate.value;
-      if (!jNo || !dNo || !cBy || !bName || !mName || !oName || !oAddr || !rec) return notify("Please fill all required (*) fields.", "err");
+      const jNo = jobNo.value.trim();
+      const rec = receivedDate.value;
+      if (!jNo || !rec) return notify("Please enter at least Job No* and Received Date*.", "err");
       if (jobs.some(j => j.jobNo.toLowerCase() === jNo.toLowerCase())) return notify(`Duplicate Job No blocked: "${jNo}".`, "err");
+
+      // Missing details are allowed and stored as "-" so old jobs can be saved easily
+      const dNo = dmsNo.value.trim() || "-";
+      const cBy = complainBy.value.trim() || "-";
+      const bName = brandName.value.trim() || "Elephant House";
+      const mName = modelName.value.trim() || "-";
+      const oName = outletName.value.trim() || "-";
+      const oAddr = outletAddress.value.trim() || "-";
+      const comp = completedDate.value || "";
+
       const who = repairType.value === "small" ? "owner" : repairedBy.value;
       const { items: partsItems, subtotal: partsSubtotal } = getPartsList();
       const b = computeBill(repairType.value, km.value, partsSubtotal, who), days = calcDaysDiff(rec, comp);
@@ -631,17 +669,25 @@
         overdueRisk: days !== null && days > 90, type: repairType.value, km: Number(km.value) || 0,
         partsItems, status: status.value, approvalStatus: b.needsApproval ? approvalStatus.value : "Not Required", bill: b
       });
-      saveJobs(jobs); resetForm(false); render(); notify(`Saved ${jNo} — Total Rs. ${b.total.toLocaleString()}`, "ok");
+      saveJobs(jobs);
+      localStorage.setItem("rukshan_last_received_date", rec);
+      resetForm(false, rec);
+      render();
+      notify(`Saved ${jNo} — Total Rs. ${b.total.toLocaleString()}`, "ok");
     }
-    function resetForm(clearMsg = true) {
-      jobForm.reset(); brandName.value = "Elephant House"; receivedDate.value = todayStr; km.value = 20;
+    function resetForm(clearMsg = true, keepDate = null) {
+      jobForm.reset();
+      brandName.value = "Elephant House";
+      receivedDate.value = keepDate || localStorage.getItem("rukshan_last_received_date") || (monthFilter.value ? `${monthFilter.value}-01` : todayStr);
+      km.value = 0;
       complainBy.value = category.value === "freezer" ? "Ms. Shakila" : "Mr. Dinesh";
       syncRepairedBy(); partsRows.innerHTML = ""; addPartRow(); if (clearMsg) msg.className = "alert hidden"; previewAll();
     }
     function openEditModal(jobNo) {
       const j = loadJobs().find(x => x.jobNo === jobNo); if (!j) return;
       editOriginalJobNo.value = j.jobNo; editJobTitle.textContent = j.jobNo; editJobNo.value = j.jobNo;
-      editDmsNo.value = j.dmsNo; editInvoiceNo.value = j.invoiceNo === "-" ? "" : j.invoiceNo;
+      editDmsNo.value = j.dmsNo === "-" ? "" : j.dmsNo;
+      editInvoiceNo.value = j.invoiceNo === "-" ? "" : j.invoiceNo;
       editRepairedBy.value = j.type === "small" ? "owner" : (j.repairedBy || "owner");
       editRepairedBy.disabled = j.type === "small";
       editStatus.value = j.status; editReceivedDate.value = j.receivedDate || ""; editCompletedDate.value = j.completedDate || "";
@@ -650,8 +696,8 @@
     }
     function closeEditModal() { editModal.classList.remove("open"); }
     function saveEditedJob() {
-      const orig = editOriginalJobNo.value, nextNo = editJobNo.value.trim(), dms = editDmsNo.value.trim(), rec = editReceivedDate.value, comp = editCompletedDate.value;
-      if (!nextNo || !dms || !rec) return notify("Job No, DMS No, and Received Date are required.", "err");
+      const orig = editOriginalJobNo.value, nextNo = editJobNo.value.trim(), dms = editDmsNo.value.trim() || "-", rec = editReceivedDate.value, comp = editCompletedDate.value;
+      if (!nextNo || !rec) return notify("Job No and Received Date are required.", "err");
       const jobs = loadJobs();
       if (jobs.some(j => j.jobNo !== orig && j.jobNo.toLowerCase() === nextNo.toLowerCase())) return notify(`Duplicate Job No "${nextNo}".`, "err");
       const idx = jobs.findIndex(j => j.jobNo === orig); if (idx === -1) return;
@@ -697,7 +743,10 @@
 
     function render() {
       const allJobs = loadJobs(), counts = {};
-      allJobs.forEach(j => { const k = j.dmsNo.toLowerCase(); counts[k] = (counts[k] || 0) + 1; });
+      allJobs.forEach(j => {
+        const k = (j.dmsNo || "").toLowerCase();
+        if (k && k !== "-") counts[k] = (counts[k] || 0) + 1;
+      });
       const month = monthFilter.value, q = searchDms.value.trim().toLowerCase();
       const monthJobs = month ? allJobs.filter(j => (j.receivedDate || "").startsWith(month)) : allJobs;
       const mTotal = monthJobs.reduce((s, j) => s + j.bill.total, 0);
@@ -719,14 +768,14 @@
 
       const filtered = monthJobs.filter(j =>
         (catFilter === "all" || j.category === catFilter) && (statusFilter === "all" || j.status === statusFilter) &&
-        (!q || j.dmsNo.toLowerCase().includes(q) || j.jobNo.toLowerCase().includes(q) || j.outletName.toLowerCase().includes(q))
+        (!q || (j.dmsNo || "").toLowerCase().includes(q) || j.jobNo.toLowerCase().includes(q) || (j.outletName || "").toLowerCase().includes(q))
       );
 
       const dinukaLaborSum = filtered.filter(j => j.type !== "small" && j.repairedBy === "dinuka").reduce((s, j) => s + j.bill.labor, 0);
       const ownerLaborSum = filtered.reduce((s, j) => s + j.bill.labor, 0) - dinukaLaborSum;
 
       sJobs.textContent = filtered.length;
-      sDms.textContent = filtered.filter(j => counts[j.dmsNo.toLowerCase()] > 1).length;
+      sDms.textContent = filtered.filter(j => j.dmsNo !== "-" && counts[(j.dmsNo || "").toLowerCase()] > 1).length;
       sApp.textContent = filtered.filter(j => j.bill.needsApproval && j.approvalStatus !== "Approved").length;
       sTransport.textContent = filtered.reduce((s, j) => s + j.bill.transport, 0).toLocaleString();
       sDinukaLabor.textContent = dinukaLaborSum.toLocaleString();
@@ -735,7 +784,7 @@
       sTotal.textContent = filtered.reduce((s, j) => s + j.bill.total, 0).toLocaleString();
 
       tbody.innerHTML = filtered.length ? filtered.map(j => {
-        const dup = counts[j.dmsNo.toLowerCase()] > 1;
+        const dup = j.dmsNo !== "-" && counts[(j.dmsNo || "").toLowerCase()] > 1;
         const app = !j.bill.needsApproval ? `<span class="pill muted">No</span>` : j.approvalStatus === "Approved" ? `<span class="pill ok">Approved</span>` : `<span class="pill warn">Pending</span>`;
         const risk = j.overdueRisk ? `<span class="pill err">100% (${j.daysDiff}d)</span>` : j.daysDiff !== null ? `<span class="pill ok">${j.daysDiff}d</span>` : `<span class="pill muted">-</span>`;
         const isDinuka = j.type !== "small" && j.repairedBy === "dinuka";
@@ -749,14 +798,14 @@
           <td>${app}</td><td><strong>Rs. ${j.bill.total.toLocaleString()}</strong></td><td>${j.status}</td>
           <td><button type="button" class="btn btn-soft" onclick="openEditModal('${j.jobNo}')">Edit</button></td>
         </tr>`;
-      }).join("") : `<tr><td colspan="17" style="text-align:center;color:#64748b;padding:22px;">No jobs in ${workshop.toUpperCase()}.</td></tr>`;
+      }).join("") : `<tr><td colspan="17" style="text-align:center;color:#64748b;padding:22px;">No jobs in ${workshop.toUpperCase()} for ${month || "all months"}.</td></tr>`;
 
       techGrid.innerHTML = allJobs.length ? allJobs.map(j => {
         const whoText = (j.type !== "small" && j.repairedBy === "dinuka") ? "Dinuka" : "Rukshan (Owner)";
         return `
           <div class="tech-card">
             <strong>${j.jobNo}</strong> — ${j.outletName} (${j.category})
-            <p style="margin:6px 0 2px;font-size:12px;">DMS: <span class="${counts[j.dmsNo.toLowerCase()] > 1 ? "dms-dup" : ""}">${j.dmsNo}</span> • ${whoText}</p>
+            <p style="margin:6px 0 2px;font-size:12px;">DMS: <span class="${j.dmsNo !== "-" && counts[(j.dmsNo || "").toLowerCase()] > 1 ? "dms-dup" : ""}">${j.dmsNo}</span> • ${whoText}</p>
             <p style="margin:0 0 8px;font-size:12px;">${j.outletAddress}</p>
             <select onchange="updateStatus('${j.jobNo}', this.value)" style="width:100%;height:35px;border-radius:8px;border:1px solid #cbd5e1;">
               ${["Pending","Assigned","Repairing","Completed","Cancelled","Unrepairable"].map(s => `<option ${j.status === s ? "selected" : ""}>${s}</option>`).join("")}
@@ -767,6 +816,10 @@
     }
 
     syncRepairedBy(); addPartRow(); previewAll(); render();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
   </script>
 </body>
 </html>
